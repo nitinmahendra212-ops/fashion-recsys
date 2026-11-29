@@ -1,10 +1,10 @@
 # Roadmap
 
 ## Data
-- [ ] Data loading module for transactions, articles and customers (with dtype optimisation)
-- [ ] Small synthetic sample dataset generator for tests
-- [ ] Time-based train/validation split utility
-- [ ] Evaluation metrics: MAP@12, Recall@12, NDCG@12 with tests
+- [x] Data loading module for transactions, articles and customers (with dtype optimisation)
+- [x] Small synthetic sample dataset generator for tests
+- [x] Time-based train/validation split utility
+- [x] Evaluation metrics: MAP@12, Recall@12, NDCG@12 with tests
 
 ## Baselines
 - [ ] Popularity baseline (global and recent-weeks)

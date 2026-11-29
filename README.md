@@ -38,7 +38,42 @@ pip install -r requirements.txt
 pytest
 ```
 
-Download the dataset from Kaggle (`h-and-m-personalized-fashion-recommendations`) into `data/raw/`.
+Download the dataset from Kaggle (`h-and-m-personalized-fashion-recommendations`) into `data/raw/`. Only the three CSVs are needed (`transactions_train.csv`, `articles.csv`, `customers.csv`); the image folder is only used for the image-embedding candidates.
+
+```bash
+kaggle competitions download -c h-and-m-personalized-fashion-recommendations \
+    -f transactions_train.csv -f articles.csv -f customers.csv -p data/raw
+```
+
+## Usage
+
+```python
+from recsys.data import load_dataset
+from recsys.split import time_split
+from recsys.metrics import evaluate
+
+ds = load_dataset("data/raw")          # first call writes a parquet cache to data/processed/
+split = time_split(ds.transactions)    # last 7 days held out
+truth = split.ground_truth()           # {customer_id: [article_id, ...]}
+print(evaluate(truth, my_recs))        # map@12, recall@12, ndcg@12, coverage
+```
+
+Customer ids are stored as int64 (last 16 hex digits of the Kaggle id) and the transactions table drops from ~3.5 GB of CSV to well under 1 GB in memory.
+
+For tests and quick experiments, `recsys.synthetic.make_sample_dataset()` returns a small dataset with the same schema, with skewed popularity, repurchases and segment preferences built in.
+
+## Results
+
+Validation week 2020-09-16 to 2020-09-22, all customers with a purchase in that week.
+
+| Model | MAP@12 | Recall@12 | NDCG@12 |
+|---|---|---|---|
+| Popularity (last week) | – | – | – |
+| Repurchase + popularity | – | – | – |
+| Candidates + LightGBM ranker | – | – | – |
+| + SASRec candidates | – | – | – |
+
+Numbers to be filled in from `results/` once the full-data runs are done.
 
 ## Status
 
