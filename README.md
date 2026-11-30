@@ -58,6 +58,30 @@ truth = split.ground_truth()           # {customer_id: [article_id, ...]}
 print(evaluate(truth, my_recs))        # map@12, recall@12, ndcg@12, coverage
 ```
 
+### Baselines
+
+```bash
+python scripts/run_baselines.py            # full data, writes results/baselines.json
+python scripts/run_baselines.py --sample   # synthetic data, runs in a second
+```
+
+Runs global popularity, last-week popularity and repurchase-then-popular against the validation week and records metrics, timings, dataset size and hardware.
+
+### Candidate sources
+
+```python
+from recsys.candidates import to_recommendations
+from recsys.candidates.cooccurrence import CooccurrenceCandidates
+from recsys.candidates.trending import SegmentTrendingCandidates
+
+cooc = CooccurrenceCandidates(window_days=28).fit(split.train)
+trend = SegmentTrendingCandidates(ds.customers).fit(split.train)
+cands = cooc.generate(truth.keys(), n=50)   # customer_id, article_id, score, rank, source
+```
+
+- `cooc`: items bought by the same customer within 7 days of each other, weighted by P(j | i) and seeded by the customer's recent purchases.
+- `trending`: recency-weighted bestsellers within the customer's age band and preferred channel.
+
 Customer ids are stored as int64 (last 16 hex digits of the Kaggle id) and the transactions table drops from ~3.5 GB of CSV to well under 1 GB in memory.
 
 For tests and quick experiments, `recsys.synthetic.make_sample_dataset()` returns a small dataset with the same schema, with skewed popularity, repurchases and segment preferences built in.
@@ -68,6 +92,7 @@ Validation week 2020-09-16 to 2020-09-22, all customers with a purchase in that 
 
 | Model | MAP@12 | Recall@12 | NDCG@12 |
 |---|---|---|---|
+| Popularity (all history) | – | – | – |
 | Popularity (last week) | – | – | – |
 | Repurchase + popularity | – | – | – |
 | Candidates + LightGBM ranker | – | – | – |

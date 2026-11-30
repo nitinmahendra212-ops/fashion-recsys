@@ -7,13 +7,13 @@
 - [x] Evaluation metrics: MAP@12, Recall@12, NDCG@12 with tests
 
 ## Baselines
-- [ ] Popularity baseline (global and recent-weeks)
-- [ ] Repurchase baseline (user's own recent items)
-- [ ] Evaluation script that runs any recommender against the validation week
+- [x] Popularity baseline (global and recent-weeks)
+- [x] Repurchase baseline (user's own recent items)
+- [x] Evaluation script that runs any recommender against the validation week
 
 ## Candidate generation
-- [ ] Item co-occurrence ("bought together") candidates
-- [ ] Segment-level trending candidates (age band, channel)
+- [x] Item co-occurrence ("bought together") candidates
+- [x] Segment-level trending candidates (age band, channel)
 - [ ] Item similarity candidates from article attributes (TF-IDF on descriptions)
 - [ ] Image embedding candidates (pretrained CLIP features, FAISS index)
 - [ ] Candidate merging and recall-at-candidates report
