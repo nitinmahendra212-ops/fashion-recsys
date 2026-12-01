@@ -153,3 +153,26 @@ def write_sample_csvs(out_dir: Path | str, **kwargs: object) -> Dataset:
     cust["customer_id"] = to_hex(cust["customer_id"])
     cust.to_csv(out / "customers.csv", index=False)
     return ds
+
+
+def make_image_embeddings(articles: pd.DataFrame, dim: int = 32, noise: float = 0.3, seed: int = 0):
+    """Fake image embeddings: product type and colour directions plus noise.
+
+    Colour variants of a product end up close together, and items of the same
+    type are closer than unrelated ones, roughly like CLIP features.
+    """
+    from recsys.embeddings import ArticleEmbeddings
+
+    rng = np.random.default_rng(seed)
+    types = articles["product_type_name"].astype(str)
+    colours = articles["colour_group_name"].astype(str)
+    type_dirs = {t: rng.normal(size=dim) for t in sorted(types.unique())}
+    colour_dirs = {c: rng.normal(size=dim) for c in sorted(colours.unique())}
+    product_dirs = {p: rng.normal(size=dim) for p in sorted(articles["product_code"].unique())}
+    vectors = np.stack(
+        [
+            2.0 * type_dirs[t] + 0.7 * colour_dirs[c] + product_dirs[p] + noise * rng.normal(size=dim)
+            for t, c, p in zip(types, colours, articles["product_code"])
+        ]
+    )
+    return ArticleEmbeddings(articles["article_id"].to_numpy(), vectors)
