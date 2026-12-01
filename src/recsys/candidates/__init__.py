@@ -8,9 +8,45 @@ gets them as features.
 
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 
 CANDIDATE_COLUMNS = ["customer_id", "article_id", "score", "rank", "source"]
+
+
+def recent_seeds(
+    transactions: pd.DataFrame,
+    days: int = 28,
+    per_user: int = 10,
+    half_life_days: float = 7.0,
+) -> pd.DataFrame:
+    """Each customer's most recent distinct purchases with a recency weight.
+
+    Returns ``customer_id, article_id, seed_w`` with ``seed_w`` halving every
+    ``half_life_days`` before the last date in ``transactions``. Item-to-item
+    sources expand these seeds into candidates.
+    """
+    if transactions.empty:
+        return pd.DataFrame(columns=["customer_id", "article_id", "seed_w"])
+    last = transactions["t_dat"].max().normalize()
+    recent = transactions[transactions["t_dat"] >= last - pd.Timedelta(days=days - 1)]
+    age = (last - recent["t_dat"].dt.normalize()).dt.days.to_numpy()
+    seeds = recent[["customer_id", "article_id"]].assign(seed_w=np.power(0.5, age / half_life_days))
+    seeds = seeds.groupby(["customer_id", "article_id"], as_index=False)["seed_w"].max()
+    seeds = seeds.sort_values(["customer_id", "seed_w", "article_id"], ascending=[True, False, True])
+    return seeds.groupby("customer_id", sort=False).head(per_user).reset_index(drop=True)
+
+
+def expand_seeds(seeds: pd.DataFrame, neighbours: pd.DataFrame, source: str, n: int) -> pd.DataFrame:
+    """Score neighbours of each customer's seed items.
+
+    ``neighbours`` has ``article_id, neighbour, weight``. A candidate's score is
+    the sum over seeds of ``seed_w * weight``.
+    """
+    cands = seeds.merge(neighbours, on="article_id")
+    cands["score"] = cands["seed_w"] * cands["weight"]
+    scored = cands.groupby(["customer_id", "neighbour"], as_index=False)["score"].sum()
+    return finalize(scored.rename(columns={"neighbour": "article_id"}), source, n)
 
 
 def finalize(cands: pd.DataFrame, source: str, n: int) -> pd.DataFrame:

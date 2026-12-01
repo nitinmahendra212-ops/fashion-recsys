@@ -18,7 +18,7 @@ from collections.abc import Iterable
 import numpy as np
 import pandas as pd
 
-from recsys.candidates import finalize
+from recsys.candidates import expand_seeds, recent_seeds
 
 
 def _window(transactions: pd.DataFrame, days: int) -> pd.DataFrame:
@@ -77,15 +77,7 @@ class CooccurrenceCandidates:
         return top[["article_id", "neighbour", "weight"]].reset_index(drop=True)
 
     def _seed_items(self, transactions: pd.DataFrame) -> pd.DataFrame:
-        recent = _window(transactions, self.seed_days)
-        if recent.empty:
-            return pd.DataFrame(columns=["customer_id", "article_id", "seed_w"])
-        last = transactions["t_dat"].max().normalize()
-        age = (last - recent["t_dat"].dt.normalize()).dt.days.to_numpy()
-        seeds = recent[["customer_id", "article_id"]].assign(seed_w=np.power(0.5, age / self.half_life_days))
-        seeds = seeds.groupby(["customer_id", "article_id"], as_index=False)["seed_w"].max()
-        seeds = seeds.sort_values(["customer_id", "seed_w"], ascending=[True, False])
-        return seeds.groupby("customer_id", sort=False).head(self.seeds_per_user)
+        return recent_seeds(transactions, self.seed_days, self.seeds_per_user, self.half_life_days)
 
     def neighbours(self, article_id: int, n: int = 10) -> list[int]:
         rows = self.pairs[self.pairs["article_id"] == article_id]
@@ -94,8 +86,4 @@ class CooccurrenceCandidates:
     def generate(self, customer_ids: Iterable[int], n: int = 50) -> pd.DataFrame:
         ids = pd.Index(np.asarray(list(customer_ids), dtype=np.int64))
         seeds = self._seeds[self._seeds["customer_id"].isin(ids)]
-        cands = seeds.merge(self.pairs, on="article_id")
-        cands["score"] = cands["seed_w"] * cands["weight"]
-        scored = cands.groupby(["customer_id", "neighbour"], as_index=False)["score"].sum()
-        scored = scored.rename(columns={"neighbour": "article_id"})
-        return finalize(scored, self.name, n)
+        return expand_seeds(seeds, self.pairs, self.name, n)
