@@ -14,9 +14,9 @@
 ## Candidate generation
 - [x] Item co-occurrence ("bought together") candidates
 - [x] Segment-level trending candidates (age band, channel)
-- [ ] Item similarity candidates from article attributes (TF-IDF on descriptions)
-- [ ] Image embedding candidates (pretrained CLIP features, FAISS index)
-- [ ] Candidate merging and recall-at-candidates report
+- [x] Item similarity candidates from article attributes (TF-IDF on descriptions)
+- [x] Image embedding candidates (pretrained CLIP features, FAISS index)
+- [x] Candidate merging and recall-at-candidates report
 
 ## Ranking
 - [ ] Feature builder: user, item and user-item features
