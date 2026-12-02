@@ -29,3 +29,12 @@ def test_train_ranker_sample(tmp_path):
     assert payload["metrics"]["ranker"]["coverage"] == 1.0
     assert (tmp_path / "fi.png").exists()
     assert json.loads((tmp_path / "fi.json").read_text())["features"]
+
+
+def test_tune_ranker_sample(tmp_path):
+    pytest.importorskip("optuna")
+    out = tmp_path / "tuning.json"
+    args = ["--sample", "--trials", "2", "--train-weeks", "1", "--rounds", "20", "--out", str(out)]
+    assert _load("tune_ranker").main(args) == 0
+    payload = json.loads(out.read_text())
+    assert len(payload["trials"]) == 2 and "learning_rate" in payload["best_params"]
