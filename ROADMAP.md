@@ -19,10 +19,10 @@
 - [x] Candidate merging and recall-at-candidates report
 
 ## Ranking
-- [ ] Feature builder: user, item and user-item features
-- [ ] LightGBM LambdaRank training pipeline
-- [ ] Feature importance and SHAP analysis
-- [ ] Hyperparameter search with Optuna
+- [x] Feature builder: user, item and user-item features
+- [x] LightGBM LambdaRank training pipeline
+- [x] Feature importance and SHAP analysis
+- [x] Hyperparameter search with Optuna
 
 ## Sequential model
 - [ ] SASRec-style transformer on user interaction sequences (PyTorch)
