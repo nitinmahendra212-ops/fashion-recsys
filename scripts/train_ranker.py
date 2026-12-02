@@ -1,0 +1,160 @@
+"""Train the LambdaRank ranker on earlier weeks and evaluate it on the validation week.
+
+    python scripts/train_ranker.py                  # full data in data/raw/
+    python scripts/train_ranker.py --sample         # synthetic data, quick check
+    python scripts/train_ranker.py --params results/ranker_tuning.json
+
+Training weeks are the ``--train-weeks`` weeks before the validation week; each
+uses only transactions before it for candidates and features. The training
+week closest to validation is held out as the early-stopping set.
+
+Writes results/ranker.json (metrics vs the candidate order and the best
+baseline, config, timings, hardware) and the model to models/ranker.txt.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from recsys.baselines import top_items  # noqa: E402
+from recsys.candidates.attributes import AttributeSimilarityCandidates  # noqa: E402
+from recsys.candidates.cooccurrence import CooccurrenceCandidates  # noqa: E402
+from recsys.candidates.image import ImageEmbeddingCandidates  # noqa: E402
+from recsys.candidates.repurchase import RepurchaseCandidates  # noqa: E402
+from recsys.candidates.trending import SegmentTrendingCandidates  # noqa: E402
+from recsys.data import Dataset, load_dataset  # noqa: E402
+from recsys.embeddings import ArticleEmbeddings  # noqa: E402
+from recsys.evaluate import hardware_info, write_json  # noqa: E402
+from recsys.metrics import evaluate  # noqa: E402
+from recsys.ranking.explain import feature_importance, plot_importance, shap_importance  # noqa: E402
+from recsys.ranking.features import CandidateSource, WeekFrame, build_week, stack_weeks  # noqa: E402
+from recsys.ranking.ranker import LambdaRanker, candidate_order_scores, fill_with_popular, top_k  # noqa: E402
+from recsys.synthetic import make_image_embeddings, make_sample_dataset  # noqa: E402
+
+
+def make_sources(ds: Dataset, sample: bool, embeddings_path: str) -> list[CandidateSource]:
+    sources: list[CandidateSource] = [
+        RepurchaseCandidates(),
+        CooccurrenceCandidates(),
+        SegmentTrendingCandidates(ds.customers),
+        AttributeSimilarityCandidates(ds.articles),
+    ]
+    if sample:
+        sources.append(ImageEmbeddingCandidates(make_image_embeddings(ds.articles)))
+    elif Path(embeddings_path).exists():
+        sources.append(ImageEmbeddingCandidates(ArticleEmbeddings.load(embeddings_path)))
+    else:
+        print(f"no embeddings at {embeddings_path}, skipping the image source")
+    return sources
+
+
+def load_params(path: str | None) -> dict[str, Any]:
+    if not path:
+        return {}
+    payload = json.loads(Path(path).read_text())
+    return dict(payload.get("best_params", payload))
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--raw-dir", default="data/raw")
+    p.add_argument("--cache-dir", default="data/processed")
+    p.add_argument("--embeddings", default="data/processed/clip_embeddings.npz")
+    p.add_argument("--train-weeks", type=int, default=3)
+    p.add_argument("--per-source", type=int, default=30)
+    p.add_argument("--history-days", type=int, default=180, help="history window for candidates and features")
+    p.add_argument("--max-train-users", type=int, default=150_000, help="customers sampled per training week")
+    p.add_argument("--rounds", type=int, default=500)
+    p.add_argument("--params", default=None, help="JSON with LightGBM params (e.g. tuning output)")
+    p.add_argument("--out", default="results/ranker.json")
+    p.add_argument("--importance-out", default="results/feature_importance.json")
+    p.add_argument("--model-out", default="models/ranker.txt")
+    p.add_argument("--sample", action="store_true", help="use the synthetic dataset instead of data/raw")
+    args = p.parse_args(argv)
+
+    start = time.perf_counter()
+    ds = make_sample_dataset(n_users=800, n_items=300, n_days=70) if args.sample else load_dataset(args.raw_dir, args.cache_dir)
+    sources = make_sources(ds, args.sample, args.embeddings)
+    timings: dict[str, float] = {"load": round(time.perf_counter() - start, 1)}
+
+    def week(shift: int, max_users: int | None) -> WeekFrame:
+        t0 = time.perf_counter()
+        w = build_week(
+            ds.transactions, ds.articles, ds.customers, sources,
+            shift_weeks=shift, per_source=args.per_source, history_days=args.history_days, max_users=max_users,
+        )
+        timings[f"week_{shift}"] = round(time.perf_counter() - t0, 1)
+        print(f"week -{shift}: {len(w.frame)} rows, {w.frame['label'].mean():.4f} positive, {timings[f'week_{shift}']}s", flush=True)
+        return w
+
+    train_weeks = [week(s, args.max_train_users) for s in range(1, args.train_weeks + 1)]
+    valid = week(0, None)
+    stop_week, fit_weeks = train_weeks[0], train_weeks[1:] or train_weeks
+
+    model = LambdaRanker(num_boost_round=args.rounds)
+    model.params.update(load_params(args.params))
+    if args.sample:
+        model.params.update(min_data_in_leaf=5, num_leaves=15)
+    t0 = time.perf_counter()
+    model.fit(stack_weeks(fit_weeks), stop_week.frame if len(train_weeks) > 1 else None)
+    timings["train"] = round(time.perf_counter() - t0, 1)
+    model.save(args.model_out)
+
+    history = ds.transactions[ds.transactions["t_dat"] < valid.week_start]
+    popular = top_items(history, n=12, days=7)
+    truth = valid.truth
+    users = list(truth)
+    results = {
+        "ranker": model.evaluate(valid.frame, truth, popular),
+        "candidate_order": evaluate(truth, fill_with_popular(top_k(valid.frame, candidate_order_scores(valid.frame)), users, popular)),
+        "popularity_7d": evaluate(truth, fill_with_popular({}, users, popular)),
+    }
+    for name, m in results.items():
+        print(f"{name:16s} map@12 {m['map@12']:.4f}  recall@12 {m['recall@12']:.4f}  ndcg@12 {m['ndcg@12']:.4f}")
+
+    importance = feature_importance(model.booster).merge(
+        shap_importance(model.booster, valid.frame.reindex(columns=model.features), max_rows=50_000), on="feature"
+    )
+    write_json({"experiment": "feature_importance", "features": importance.to_dict(orient="records")}, args.importance_out)
+    try:
+        plot_importance(importance, Path(args.importance_out).with_suffix(".png"))
+    except ImportError:
+        print("matplotlib not installed, skipping the importance plot")
+    print(importance.head(15).to_string(index=False))
+
+    payload = {
+        "experiment": "ranker",
+        "dataset": "synthetic" if args.sample else "hm-personalized-fashion",
+        "dataset_size": {"transactions": len(ds.transactions), "articles": len(ds.articles), "customers": len(ds.customers)},
+        "valid_start": str(valid.week_start.date()),
+        "valid_end": str(valid.week_end.date()),
+        "valid_users": len(users),
+        "train_rows": int(sum(len(w.frame) for w in fit_weeks)),
+        "valid_rows": int(len(valid.frame)),
+        "config": {
+            "train_weeks": args.train_weeks,
+            "per_source": args.per_source,
+            "history_days": args.history_days,
+            "max_train_users": args.max_train_users,
+            "sources": [s.name for s in sources],
+            "params": model.params,
+            "best_iteration": model.best_iteration,
+            "n_features": len(model.features),
+        },
+        "metrics": {k: {m: round(v, 5) for m, v in r.items()} for k, r in results.items()},
+        "seconds": {**timings, "total": round(time.perf_counter() - start, 1)},
+        "hardware": hardware_info(),
+    }
+    print(f"wrote {write_json(payload, args.out)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
