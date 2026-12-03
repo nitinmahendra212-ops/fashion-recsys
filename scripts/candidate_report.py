@@ -13,21 +13,15 @@ import argparse
 import sys
 import time
 from pathlib import Path
-from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from recsys.candidates.attributes import AttributeSimilarityCandidates  # noqa: E402
-from recsys.candidates.cooccurrence import CooccurrenceCandidates  # noqa: E402
-from recsys.candidates.image import ImageEmbeddingCandidates  # noqa: E402
 from recsys.candidates.merge import candidate_recall_report, format_report, merge_candidates  # noqa: E402
-from recsys.candidates.repurchase import RepurchaseCandidates  # noqa: E402
-from recsys.candidates.trending import SegmentTrendingCandidates  # noqa: E402
 from recsys.data import load_dataset  # noqa: E402
-from recsys.embeddings import ArticleEmbeddings  # noqa: E402
 from recsys.evaluate import hardware_info, write_json  # noqa: E402
 from recsys.split import time_split  # noqa: E402
-from recsys.synthetic import make_image_embeddings, make_sample_dataset  # noqa: E402
+from recsys.pipeline import classic_sources  # noqa: E402
+from recsys.synthetic import make_sample_dataset  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -47,18 +41,7 @@ def main(argv: list[str] | None = None) -> int:
     users = list(truth)
     print(f"loaded in {time.perf_counter() - start:.0f}s, {len(users)} validation customers")
 
-    sources: list[Any] = [
-        RepurchaseCandidates(),
-        CooccurrenceCandidates(),
-        SegmentTrendingCandidates(ds.customers),
-        AttributeSimilarityCandidates(ds.articles),
-    ]
-    if args.sample:
-        sources.append(ImageEmbeddingCandidates(make_image_embeddings(ds.articles)))
-    elif Path(args.embeddings).exists():
-        sources.append(ImageEmbeddingCandidates(ArticleEmbeddings.load(args.embeddings)))
-    else:
-        print(f"no embeddings at {args.embeddings}, skipping the image source")
+    sources = classic_sources(ds, args.sample, args.embeddings)
 
     frames, timings = [], {}
     for src in sources:

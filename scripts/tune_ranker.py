@@ -20,12 +20,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from recsys.baselines import top_items  # noqa: E402
 from recsys.data import load_dataset  # noqa: E402
 from recsys.evaluate import hardware_info, write_json  # noqa: E402
+from recsys.pipeline import classic_sources  # noqa: E402
 from recsys.ranking.features import build_week, stack_weeks  # noqa: E402
 from recsys.ranking.tune import tune_ranker  # noqa: E402
 from recsys.synthetic import make_sample_dataset  # noqa: E402
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from train_ranker import make_sources  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -46,7 +44,7 @@ def main(argv: list[str] | None = None) -> int:
 
     start = time.perf_counter()
     ds = make_sample_dataset(n_users=800, n_items=300, n_days=70) if args.sample else load_dataset(args.raw_dir, args.cache_dir)
-    sources = make_sources(ds, args.sample, args.embeddings)
+    sources = classic_sources(ds, args.sample, args.embeddings)
 
     def week(shift: int):
         return build_week(

@@ -24,35 +24,14 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from recsys.baselines import top_items  # noqa: E402
-from recsys.candidates.attributes import AttributeSimilarityCandidates  # noqa: E402
-from recsys.candidates.cooccurrence import CooccurrenceCandidates  # noqa: E402
-from recsys.candidates.image import ImageEmbeddingCandidates  # noqa: E402
-from recsys.candidates.repurchase import RepurchaseCandidates  # noqa: E402
-from recsys.candidates.trending import SegmentTrendingCandidates  # noqa: E402
-from recsys.data import Dataset, load_dataset  # noqa: E402
-from recsys.embeddings import ArticleEmbeddings  # noqa: E402
+from recsys.data import load_dataset  # noqa: E402
 from recsys.evaluate import hardware_info, write_json  # noqa: E402
 from recsys.metrics import evaluate  # noqa: E402
 from recsys.ranking.explain import feature_importance, plot_importance, shap_importance  # noqa: E402
-from recsys.ranking.features import CandidateSource, WeekFrame, build_week, stack_weeks  # noqa: E402
+from recsys.ranking.features import WeekFrame, build_week, stack_weeks  # noqa: E402
 from recsys.ranking.ranker import LambdaRanker, candidate_order_scores, fill_with_popular, top_k  # noqa: E402
-from recsys.synthetic import make_image_embeddings, make_sample_dataset  # noqa: E402
-
-
-def make_sources(ds: Dataset, sample: bool, embeddings_path: str) -> list[CandidateSource]:
-    sources: list[CandidateSource] = [
-        RepurchaseCandidates(),
-        CooccurrenceCandidates(),
-        SegmentTrendingCandidates(ds.customers),
-        AttributeSimilarityCandidates(ds.articles),
-    ]
-    if sample:
-        sources.append(ImageEmbeddingCandidates(make_image_embeddings(ds.articles)))
-    elif Path(embeddings_path).exists():
-        sources.append(ImageEmbeddingCandidates(ArticleEmbeddings.load(embeddings_path)))
-    else:
-        print(f"no embeddings at {embeddings_path}, skipping the image source")
-    return sources
+from recsys.pipeline import classic_sources  # noqa: E402
+from recsys.synthetic import make_sample_dataset  # noqa: E402
 
 
 def load_params(path: str | None) -> dict[str, Any]:
@@ -81,7 +60,7 @@ def main(argv: list[str] | None = None) -> int:
 
     start = time.perf_counter()
     ds = make_sample_dataset(n_users=800, n_items=300, n_days=70) if args.sample else load_dataset(args.raw_dir, args.cache_dir)
-    sources = make_sources(ds, args.sample, args.embeddings)
+    sources = classic_sources(ds, args.sample, args.embeddings)
     timings: dict[str, float] = {"load": round(time.perf_counter() - start, 1)}
 
     def week(shift: int, max_users: int | None) -> WeekFrame:
