@@ -66,3 +66,16 @@ def test_train_ranker_with_sasrec(tmp_path):
     assert "sasrec" in payload["config"]["sources"]
     features = {f["feature"] for f in json.loads((tmp_path / "fi.json").read_text())["features"]}
     assert "sasrec_score" in features
+
+
+def test_eval_coldstart_sample(tmp_path):
+    out = tmp_path / "coldstart.json"
+    assert _load("eval_coldstart").main(["--sample", "--weights", "0,0.1", "--out", str(out)]) == 0
+    payload = json.loads(out.read_text())
+    assert payload["query_customers"] > 0
+    assert len(payload["runs"]) == 1 + 2 * 2
+    assert payload["runs"][0]["name"] == "popularity_7d"
+
+
+def test_eval_coldstart_needs_embeddings(tmp_path):
+    assert _load("eval_coldstart").main(["--embeddings", str(tmp_path / "missing.npz")]) == 1
