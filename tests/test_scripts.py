@@ -38,3 +38,31 @@ def test_tune_ranker_sample(tmp_path):
     assert _load("tune_ranker").main(args) == 0
     payload = json.loads(out.read_text())
     assert len(payload["trials"]) == 2 and "learning_rate" in payload["best_params"]
+
+
+def test_train_sasrec_sample(tmp_path):
+    out = tmp_path / "sasrec.json"
+    args = ["--sample", "--epochs", "1", "--dim", "16", "--layers", "1", "--negatives", "32",
+            "--device", "cpu", "--out", str(out), "--model-out", str(tmp_path / "sasrec.pt")]
+    assert _load("train_sasrec").main(args) == 0
+    payload = json.loads(out.read_text())
+    assert set(payload["standalone"]) == {"sasrec", "popularity_7d"}
+    cands = payload["candidates"]
+    assert "sasrec" in cands["sources"]
+    assert cands["union_with_sasrec"]["recall"] >= cands["union_without_sasrec"]["recall"]
+    assert (tmp_path / "sasrec.pt").exists()
+
+
+def test_train_ranker_with_sasrec(tmp_path):
+    out = tmp_path / "ranker.json"
+    args = [
+        "--sample", "--sasrec", "--sasrec-epochs", "1", "--device", "cpu", "--train-weeks", "2", "--rounds", "20",
+        "--out", str(out),
+        "--importance-out", str(tmp_path / "fi.json"),
+        "--model-out", str(tmp_path / "ranker.txt"),
+    ]
+    assert _load("train_ranker").main(args) == 0
+    payload = json.loads(out.read_text())
+    assert "sasrec" in payload["config"]["sources"]
+    features = {f["feature"] for f in json.loads((tmp_path / "fi.json").read_text())["features"]}
+    assert "sasrec_score" in features

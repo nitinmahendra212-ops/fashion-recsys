@@ -3,10 +3,16 @@
     python scripts/train_ranker.py                  # full data in data/raw/
     python scripts/train_ranker.py --sample         # synthetic data, quick check
     python scripts/train_ranker.py --params results/ranker_tuning.json
+    python scripts/train_ranker.py --sasrec          # add SASRec as a candidate source
 
 Training weeks are the ``--train-weeks`` weeks before the validation week; each
 uses only transactions before it for candidates and features. The training
 week closest to validation is held out as the early-stopping set.
+
+With ``--sasrec`` the sequential model is trained once, on the history before
+the earliest training week (weeks are built oldest first), and only its input
+sequences are refreshed for later weeks. Retraining per week would cost one
+full training run per week and is not needed to avoid leakage.
 
 Writes results/ranker.json (metrics vs the candidate order and the best
 baseline, config, timings, hardware) and the model to models/ranker.txt.
@@ -30,6 +36,7 @@ from recsys.metrics import evaluate  # noqa: E402
 from recsys.ranking.explain import feature_importance, plot_importance, shap_importance  # noqa: E402
 from recsys.ranking.features import WeekFrame, build_week, stack_weeks  # noqa: E402
 from recsys.ranking.ranker import LambdaRanker, candidate_order_scores, fill_with_popular, top_k  # noqa: E402
+from recsys.sequential import SASRecCandidates, SASRecConfig  # noqa: E402
 from recsys.pipeline import classic_sources  # noqa: E402
 from recsys.synthetic import make_sample_dataset  # noqa: E402
 
@@ -52,6 +59,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--max-train-users", type=int, default=150_000, help="customers sampled per training week")
     p.add_argument("--rounds", type=int, default=500)
     p.add_argument("--params", default=None, help="JSON with LightGBM params (e.g. tuning output)")
+    p.add_argument("--sasrec", action="store_true", help="add SASRec as a candidate source")
+    p.add_argument("--sasrec-epochs", type=int, default=SASRecConfig().epochs)
+    p.add_argument("--device", default="auto", help="device for SASRec: cpu, cuda, mps or auto")
     p.add_argument("--out", default="results/ranker.json")
     p.add_argument("--importance-out", default="results/feature_importance.json")
     p.add_argument("--model-out", default="models/ranker.txt")
@@ -61,6 +71,13 @@ def main(argv: list[str] | None = None) -> int:
     start = time.perf_counter()
     ds = make_sample_dataset(n_users=800, n_items=300, n_days=70) if args.sample else load_dataset(args.raw_dir, args.cache_dir)
     sources = classic_sources(ds, args.sample, args.embeddings)
+    if args.sasrec:
+        sources.append(
+            SASRecCandidates(
+                config=SASRecConfig(epochs=args.sasrec_epochs, min_item_count=1 if args.sample else 2),
+                train_days=args.history_days, refit=False, device=args.device,
+            )
+        )
     timings: dict[str, float] = {"load": round(time.perf_counter() - start, 1)}
 
     def week(shift: int, max_users: int | None) -> WeekFrame:
@@ -73,7 +90,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"week -{shift}: {len(w.frame)} rows, {w.frame['label'].mean():.4f} positive, {timings[f'week_{shift}']}s", flush=True)
         return w
 
-    train_weeks = [week(s, args.max_train_users) for s in range(1, args.train_weeks + 1)]
+    # oldest week first, so a source that trains only once never sees a later week
+    train_weeks = [week(s, args.max_train_users) for s in range(args.train_weeks, 0, -1)][::-1]
     valid = week(0, None)
     stop_week, fit_weeks = train_weeks[0], train_weeks[1:] or train_weeks
 
