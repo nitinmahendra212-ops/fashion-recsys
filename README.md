@@ -144,6 +144,47 @@ python scripts/train_ranker.py --params results/ranker_tuning.json
 
 Tuning searches learning rate, tree size, regularisation, sampling and the LambdaRank truncation level, scoring MAP@12 on the week before validation so the validation week is never used for model selection. `--max-users` keeps each trial to a few minutes on a laptop.
 
+### Sequential model (SASRec)
+
+`recsys.sequential` is a SASRec-style model: each customer's purchases in date order go through a 2-layer causal transformer (64-d, 2 heads, last 50 items), and the output at the last position is scored against the item embedding table to predict the next purchase. Training uses sampled softmax against 512 shared random negatives per batch; a full softmax over ~40k recent articles at every position does not fit in laptop memory, and the single-negative binary loss from the original paper learns much more slowly.
+
+```python
+from recsys.sequential import SASRecCandidates, SASRecConfig
+
+sasrec = SASRecCandidates(config=SASRecConfig(epochs=5), train_days=180, device="auto").fit(split.train)
+cands = sasrec.generate(truth.keys(), n=50)    # same columns as the other sources
+recs = sasrec.recommend(truth.keys(), k=12)    # or use it as a standalone recommender
+```
+
+Like the other item-to-item sources it only scores articles sold in the last 4 weeks.
+
+```bash
+python scripts/train_sasrec.py                 # writes results/sasrec.json, models/sasrec.pt
+python scripts/train_sasrec.py --device mps    # cuda / mps if available; CPU works, just slower
+python scripts/train_ranker.py --sasrec --out results/ranker_sasrec.json
+```
+
+`train_sasrec.py` reports SASRec on its own against last-week popularity, and candidate recall of the union with and without SASRec. In the ranker, SASRec is trained once on the history before the oldest training week and then only its input sequences are refreshed week by week, so no training week is scored by a model that saw its labels and the feature build stays one training run.
+
+### Cold start from a reference image
+
+A new customer with no history can upload one photo. `ImageColdStart` embeds it with the same CLIP model, searches the recent-article FAISS pool, adds a small popularity prior and keeps one colour variant per product:
+
+```python
+from recsys.coldstart import ImageColdStart
+from recsys.embeddings import ArticleEmbeddings, clip_image_encoder
+
+cold = ImageColdStart(ArticleEmbeddings.load("data/processed/clip_embeddings.npz"), ds.articles,
+                      encode=clip_image_encoder()).fit(ds.transactions)
+cold.from_image("reference.jpg", k=12)   # article_id, similarity, popularity, score
+```
+
+Offline it is evaluated with a proxy: for validation customers with at least two distinct purchases, the first article bought that week stands in for the photo and the others are the targets.
+
+```bash
+python scripts/eval_coldstart.py     # grid over popularity weight and colour-variant limit, writes results/coldstart.json
+```
+
 ### Image embeddings
 
 The image source needs `data/processed/clip_embeddings.npz`. The image archive is ~30 GB, so this is easiest on Colab with [notebooks/image_embeddings.ipynb](notebooks/image_embeddings.ipynb) (T4 GPU, saves the file to Drive). Locally:
@@ -170,6 +211,7 @@ Validation week 2020-09-16 to 2020-09-22, all customers with a purchase in that 
 | Candidates + LightGBM ranker | – | – | – |
 | + Optuna-tuned parameters | – | – | – |
 | + SASRec candidates | – | – | – |
+| SASRec alone | – | – | – |
 
 Candidate recall on the same week (50 per source):
 
@@ -180,7 +222,17 @@ Candidate recall on the same week (50 per source):
 | trending | – | – |
 | attr | – | – |
 | image | – | – |
-| union | – | – |
+| sasrec | – | – |
+| union (without sasrec) | – | – |
+| union (with sasrec) | – | – |
+
+Cold start from one reference image (validation-week customers with 2+ purchases, history ignored):
+
+| Model | MAP@12 | Recall@12 |
+|---|---|---|
+| Popularity (last week) | – | – |
+| Image similarity | – | – |
+| + popularity prior, one colour per product | – | – |
 
 Top ranker features by mean |SHAP|: to be added from `results/feature_importance.json`.
 

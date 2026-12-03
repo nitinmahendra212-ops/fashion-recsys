@@ -25,11 +25,11 @@
 - [x] Hyperparameter search with Optuna
 
 ## Sequential model
-- [ ] SASRec-style transformer on user interaction sequences (PyTorch)
-- [ ] Add transformer as a candidate source; compare with classic pipeline
+- [x] SASRec-style transformer on user interaction sequences (PyTorch)
+- [x] Add transformer as a candidate source; compare with classic pipeline
 
 ## Cold start
-- [ ] Recommend from a single reference image (no history)
+- [x] Recommend from a single reference image (no history)
 - [ ] Blend strategy as a user accumulates interactions
 
 ## Serving and write-up
