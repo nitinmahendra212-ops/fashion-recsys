@@ -33,6 +33,6 @@
 - [x] Blend strategy as a user accumulates interactions
 
 ## Serving and write-up
-- [ ] FastAPI endpoint: /recommend/{user_id} and /recommend/from-image
+- [x] FastAPI endpoint: /recommend/{user_id} and /recommend/from-image
 - [ ] Results table and plots in README
 - [ ] Dockerfile and CI (GitHub Actions running tests)

@@ -201,6 +201,30 @@ python scripts/eval_blend.py     # writes results/blend.json
 
 The evaluation reuses the reference-photo proxy on customers with at least 10 earlier purchases, cuts their history to the last `n` articles (0, 1, 2, 3, 5, 10), refits the candidate sources, and compares image only, history only and the blend for a few values of `half_point`.
 
+### API
+
+Known customers get lists precomputed offline with the trained ranker; image requests run CLIP and the FAISS search per request and, when a customer id is passed, are blended with that customer's list.
+
+```bash
+python scripts/train_ranker.py                   # models/ranker.txt
+python scripts/build_serving.py                  # models/serving/ for customers active in the last 90 days
+uvicorn recsys.api:app --port 8000               # reads $RECSYS_ARTIFACTS, default models/serving
+```
+
+```bash
+curl localhost:8000/recommend/00000dbacae5abe5e23885899a1fa44253a17956c6d1c3d25f88aa139fdfc657?k=12
+curl -F image=@reference.jpg -F k=12 localhost:8000/recommend/from-image
+curl -F image=@reference.jpg -F customer_id=<id> localhost:8000/recommend/from-image
+```
+
+| Endpoint | Returns |
+|---|---|
+| `GET /recommend/{customer_id}` | ranker list (`strategy: ranker`), or last-week bestsellers for unknown customers (`popular`) |
+| `POST /recommend/from-image` | `image` for anonymous requests, `blend` when `customer_id` has a precomputed list |
+| `GET /health` | number of customers loaded, whether cold start and the image encoder are available |
+
+Customer ids can be the hex ids from the Kaggle files or the int64 ids used internally. `RECSYS_IMAGE_ENCODER=none` skips loading CLIP (the image endpoint then returns 503). `python scripts/build_serving.py --sample` builds a small artifact directory from synthetic data for trying the API without the dataset.
+
 ### Image embeddings
 
 The image source needs `data/processed/clip_embeddings.npz`. The image archive is ~30 GB, so this is easiest on Colab with [notebooks/image_embeddings.ipynb](notebooks/image_embeddings.ipynb) (T4 GPU, saves the file to Drive). Locally:
