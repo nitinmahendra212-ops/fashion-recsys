@@ -225,6 +225,15 @@ curl -F image=@reference.jpg -F customer_id=<id> localhost:8000/recommend/from-i
 
 Customer ids can be the hex ids from the Kaggle files or the int64 ids used internally. `RECSYS_IMAGE_ENCODER=none` skips loading CLIP (the image endpoint then returns 503). `python scripts/build_serving.py --sample` builds a small artifact directory from synthetic data for trying the API without the dataset.
 
+With Docker (CPU-only torch; the artifact directory is mounted, not baked in):
+
+```bash
+docker build -t fashion-recsys .
+docker run -p 8000:8000 -v $PWD/models/serving:/app/models/serving fashion-recsys
+```
+
+CI runs the tests and then builds the image and smoke-tests the API against a tiny artifact directory.
+
 ### Image embeddings
 
 The image source needs `data/processed/clip_embeddings.npz`. The image archive is ~30 GB, so this is easiest on Colab with [notebooks/image_embeddings.ipynb](notebooks/image_embeddings.ipynb) (T4 GPU, saves the file to Drive). Locally:

@@ -18,3 +18,26 @@ jobs:
         run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r requirements.txt
       - run: pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: pytest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t fashion-recsys .
+      - name: Smoke test
+        run: |
+          pip install pandas pyarrow numpy
+          mkdir -p serving
+          python - <<'PY'
+          import json
+          import pandas as pd
+          pd.DataFrame({"customer_id": [1], "article_id": [10], "rank": [1]}).to_parquet("serving/recommendations.parquet")
+          pd.DataFrame({"customer_id": [1], "n": [3]}).to_parquet("serving/interactions.parquet")
+          json.dump({"popular": [10, 11]}, open("serving/meta.json", "w"))
+          PY
+          docker run -d --name api -p 8000:8000 -v "$PWD/serving:/app/models/serving" fashion-recsys
+          for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 2; done
+          curl -sf "localhost:8000/recommend/1?k=2" | grep -q '"articles":\[10,11\]'
+          docker logs api
