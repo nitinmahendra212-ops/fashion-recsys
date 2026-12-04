@@ -79,3 +79,14 @@ def test_eval_coldstart_sample(tmp_path):
 
 def test_eval_coldstart_needs_embeddings(tmp_path):
     assert _load("eval_coldstart").main(["--embeddings", str(tmp_path / "missing.npz")]) == 1
+
+
+def test_eval_blend_sample(tmp_path):
+    out = tmp_path / "blend.json"
+    args = ["--sample", "--steps", "0,2,5", "--half-points", "3", "--out", str(out)]
+    assert _load("eval_blend").main(args) == 0
+    payload = json.loads(out.read_text())
+    assert [r["n"] for r in payload["runs"]] == [0, 2, 5]
+    first = payload["runs"][0]
+    assert first["blend_h3"]["history_weight"] == 0.0
+    assert first["blend_h3"]["map@12"] == first["image"]["map@12"]

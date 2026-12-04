@@ -30,7 +30,7 @@
 
 ## Cold start
 - [x] Recommend from a single reference image (no history)
-- [ ] Blend strategy as a user accumulates interactions
+- [x] Blend strategy as a user accumulates interactions
 
 ## Serving and write-up
 - [ ] FastAPI endpoint: /recommend/{user_id} and /recommend/from-image

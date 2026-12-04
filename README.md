@@ -185,6 +185,22 @@ Offline it is evaluated with a proxy: for validation customers with at least two
 python scripts/eval_coldstart.py     # grid over popularity weight and colour-variant limit, writes results/coldstart.json
 ```
 
+### Blending as purchases accumulate
+
+Once a cold-start customer starts buying, the history-based pipeline gradually takes over from the reference photo. Rather than switching at a fixed count, `recsys.blend` merges the two ranked lists with weighted reciprocal-rank fusion, the history list weighted `n / (n + half_point)` after `n` distinct purchases (equal weight at `n = half_point`, default 3). Rank fusion avoids calibrating cosine similarity against ranker scores.
+
+```python
+from recsys.blend import blend
+
+blend(image_items, history_items, n_interactions=2, k=12)
+```
+
+```bash
+python scripts/eval_blend.py     # writes results/blend.json
+```
+
+The evaluation reuses the reference-photo proxy on customers with at least 10 earlier purchases, cuts their history to the last `n` articles (0, 1, 2, 3, 5, 10), refits the candidate sources, and compares image only, history only and the blend for a few values of `half_point`.
+
 ### Image embeddings
 
 The image source needs `data/processed/clip_embeddings.npz`. The image archive is ~30 GB, so this is easiest on Colab with [notebooks/image_embeddings.ipynb](notebooks/image_embeddings.ipynb) (T4 GPU, saves the file to Drive). Locally:
@@ -233,6 +249,15 @@ Cold start from one reference image (validation-week customers with 2+ purchases
 | Popularity (last week) | – | – |
 | Image similarity | – | – |
 | + popularity prior, one colour per product | – | – |
+
+Blend vs history length (MAP@12, same customers at every step):
+
+| Purchases n | Image only | History only | Blend (half_point 3) |
+|---|---|---|---|
+| 0 | – | – | – |
+| 1 | – | – | – |
+| 3 | – | – | – |
+| 10 | – | – | – |
 
 Top ranker features by mean |SHAP|: to be added from `results/feature_importance.json`.
 
