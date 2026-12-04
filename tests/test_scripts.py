@@ -90,3 +90,13 @@ def test_eval_blend_sample(tmp_path):
     first = payload["runs"][0]
     assert first["blend_h3"]["history_weight"] == 0.0
     assert first["blend_h3"]["map@12"] == first["image"]["map@12"]
+
+
+def test_build_serving_sample(tmp_path):
+    from recsys.serving import RecommendationService
+
+    out = tmp_path / "serving"
+    assert _load("build_serving").main(["--sample", "--active-days", "14", "--out", str(out)]) == 0
+    service = RecommendationService.load(out)
+    assert service.precomputed and service.cold is not None
+    assert service.meta["active_days"] == 14
