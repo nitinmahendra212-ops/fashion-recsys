@@ -29,6 +29,9 @@ def main(argv: list[str] | None = None) -> int:
 
     results = load_results(args.results_dir)
     plots = {} if args.no_plots else make_plots(results, args.plots_dir)
+    shap_plot = Path(args.results_dir) / "feature_importance.png"   # written by train_ranker.py
+    if shap_plot.exists():
+        plots["feature importance"] = shap_plot
     readme_dir = Path(args.readme).resolve().parent
     rel = {name: Path(os.path.relpath(path.resolve(), readme_dir)).as_posix() for name, path in plots.items()}
     section = results_markdown(results, rel)

@@ -34,5 +34,5 @@
 
 ## Serving and write-up
 - [x] FastAPI endpoint: /recommend/{user_id} and /recommend/from-image
-- [ ] Results table and plots in README
+- [x] Results table and plots in README
 - [x] Dockerfile and CI (GitHub Actions running tests)

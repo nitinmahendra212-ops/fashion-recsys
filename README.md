@@ -17,6 +17,33 @@ Two stages, the same split most retail recommenders use:
 
 A sequential transformer model (SASRec-style) is added as an extra candidate source and compared against the classic pipeline.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    T[transactions] --> S[time split]
+    A[articles] --> S
+    C[customers] --> S
+    S --> R1[repurchase]
+    S --> R2[co-occurrence]
+    S --> R3[segment trending]
+    S --> R4[TF-IDF attributes]
+    IMG[CLIP embeddings + FAISS] --> R5[image similarity]
+    S --> R6[SASRec]
+    R1 & R2 & R3 & R4 & R5 & R6 --> M[merge candidates]
+    M --> F[user / item / user-item features]
+    F --> L[LightGBM LambdaRank]
+    L --> TOP[top 12 per customer]
+    TOP --> API[FastAPI]
+    REF[reference photo] --> CS[image cold start]
+    IMG --> CS
+    CS --> B[rank-fusion blend]
+    TOP --> B
+    B --> API
+```
+
+Offline, every script writes a summary JSON to `results/`; `scripts/make_report.py` turns those into the tables below. Online, the API serves precomputed ranker lists for known customers and runs the image path per request.
+
 ## Evaluation
 
 Time-based split: train on earlier weeks, evaluate on the final week. Metrics: MAP@12, Recall@12, NDCG@12.
@@ -137,7 +164,7 @@ Queries (one per week and customer) without any positive are dropped from traini
 python scripts/train_ranker.py            # writes results/ranker.json, results/feature_importance.{json,png}
 python scripts/train_ranker.py --sample   # synthetic data
 python scripts/tune_ranker.py --trials 40 # Optuna search, writes results/ranker_tuning.json
-python scripts/train_ranker.py --params results/ranker_tuning.json
+python scripts/train_ranker.py --params results/ranker_tuning.json --out results/ranker_tuned.json
 ```
 
 `results/ranker.json` compares the ranker with the raw candidate order (`best_rank`) and last-week popularity on the same customers. Feature importance is reported as LightGBM gain and as mean |SHAP| on the validation candidates (LightGBM's built-in TreeSHAP via `pred_contrib`), with the sign of the correlation between feature value and SHAP value.
@@ -249,6 +276,9 @@ For tests and quick experiments, `recsys.synthetic.make_sample_dataset()` return
 
 ## Results
 
+Tables and plots below are generated from the JSON files in `results/` by `python scripts/make_report.py`; rerun it after adding a new result file. Plots go to `results/plots/`.
+
+<!-- results:start -->
 Validation week 2020-09-16 to 2020-09-22, all customers with a purchase in that week.
 
 | Model | MAP@12 | Recall@12 | NDCG@12 |
@@ -289,13 +319,20 @@ Blend vs history length (MAP@12, same customers at every step):
 |---|---|---|---|
 | 0 | – | – | – |
 | 1 | – | – | – |
+| 2 | – | – | – |
 | 3 | – | – | – |
+| 5 | – | – | – |
 | 10 | – | – | – |
 
-Top ranker features by mean |SHAP|: to be added from `results/feature_importance.json`.
+Top ranker features by mean |SHAP| on the validation candidates (direction: sign of the correlation between feature value and SHAP value):
+
+| Feature | Mean abs SHAP | Gain share | Direction |
+|---|---|---|---|
+| – | – | – | – |
 
 Numbers to be filled in from `results/` once the full-data runs are done.
+<!-- results:end -->
 
 ## Status
 
-Work in progress. See [ROADMAP.md](ROADMAP.md).
+Code complete; full-data numbers are being filled in. See [ROADMAP.md](ROADMAP.md).
