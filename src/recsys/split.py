@@ -15,6 +15,8 @@ import pandas as pd
 
 @dataclass
 class TimeSplit:
+    """Train/validation split by date with the validation week's ground truth."""
+
     train: pd.DataFrame
     valid: pd.DataFrame
     valid_start: pd.Timestamp

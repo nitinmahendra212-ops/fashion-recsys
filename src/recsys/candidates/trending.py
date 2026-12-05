@@ -33,6 +33,8 @@ def preferred_channel(transactions: pd.DataFrame) -> pd.Series:
 
 
 class SegmentTrendingCandidates:
+    """Recency-weighted bestsellers within the customer's age band and preferred channel."""
+
     name = "trending"
 
     def __init__(

@@ -27,6 +27,8 @@ def _window(transactions: pd.DataFrame, days: int) -> pd.DataFrame:
 
 
 class CooccurrenceCandidates:
+    """Items bought by the same customer close in time, scored by P(j | i) from recent purchases."""
+
     name = "cooc"
 
     def __init__(

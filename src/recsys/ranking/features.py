@@ -38,6 +38,8 @@ NON_FEATURES = {"customer_id", "article_id", "label", "week"}
 
 
 class CandidateSource(Protocol):
+    """A candidate generator: ``fit`` on history, then ``generate`` n items per customer."""
+
     name: str
 
     def fit(self, transactions: pd.DataFrame) -> Any: ...
@@ -171,6 +173,7 @@ def add_labels(frame: pd.DataFrame, target: pd.DataFrame) -> pd.DataFrame:
 
 
 def feature_columns(frame: pd.DataFrame) -> list[str]:
+    """Columns of a week frame that are model features (ids, label and week excluded)."""
     return [c for c in frame.columns if c not in NON_FEATURES]
 
 
@@ -191,6 +194,7 @@ class WeekFrame:
 def generate_candidates(
     sources: Sequence[CandidateSource], history: pd.DataFrame, customer_ids: Sequence[int], n: int
 ) -> pd.DataFrame:
+    """Fit every source on ``history`` and merge their candidates for ``customer_ids``."""
     frames = []
     for src in sources:
         src.fit(history)

@@ -19,6 +19,7 @@ from recsys.ranking.ranker import DEFAULT_PARAMS, LambdaRanker
 
 
 def suggest_params(trial: optuna.Trial) -> dict[str, Any]:
+    """Optuna search space for the LambdaRank parameters."""
     return {
         "learning_rate": trial.suggest_float("learning_rate", 0.01, 0.2, log=True),
         "num_leaves": trial.suggest_int("num_leaves", 15, 255, log=True),
@@ -32,6 +33,8 @@ def suggest_params(trial: optuna.Trial) -> dict[str, Any]:
 
 @dataclass
 class TuningResult:
+    """Best parameters and holdout MAP from an Optuna study, plus every trial."""
+
     best_params: dict[str, Any]
     best_value: float
     best_iteration: int

@@ -28,6 +28,7 @@ def image_path(images_dir: Path | str, article_id: int) -> Path:
 
 
 def l2_normalize(x: np.ndarray, eps: float = 1e-12) -> np.ndarray:
+    """Row-wise L2 normalisation, safe for zero vectors."""
     x = np.asarray(x, dtype=np.float32)
     norms = np.linalg.norm(x, axis=-1, keepdims=True)
     return x / np.maximum(norms, eps)
@@ -35,6 +36,8 @@ def l2_normalize(x: np.ndarray, eps: float = 1e-12) -> np.ndarray:
 
 @dataclass
 class ArticleEmbeddings:
+    """Article ids and their L2-normalised embedding vectors, aligned by row."""
+
     article_ids: np.ndarray
     vectors: np.ndarray
 

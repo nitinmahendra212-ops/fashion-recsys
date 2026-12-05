@@ -29,6 +29,8 @@ MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 
 
 class RecommendationResponse(BaseModel):
+    """Response body for both recommendation endpoints."""
+
     customer_id: int | None
     strategy: str
     articles: list[int]
@@ -54,6 +56,7 @@ def _response(customer_id: int | None, result: Result) -> RecommendationResponse
 
 
 def create_app(service: RecommendationService) -> FastAPI:
+    """Build the FastAPI app around a loaded service (tests pass a small in-memory one)."""
     app = FastAPI(title="fashion-recsys", version="0.1.0")
     app.state.service = service
 

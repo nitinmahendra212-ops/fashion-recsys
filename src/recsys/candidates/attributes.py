@@ -76,6 +76,8 @@ def top_k_cosine(
 
 
 class AttributeSimilarityCandidates:
+    """Neighbours of recent purchases in TF-IDF space over article attributes and descriptions."""
+
     name = "attr"
 
     def __init__(

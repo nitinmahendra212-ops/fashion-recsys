@@ -38,6 +38,8 @@ ARTICLE_CATEGORICALS = [
 
 @dataclass
 class Dataset:
+    """The three H&M tables with compact dtypes and int64 customer ids."""
+
     transactions: pd.DataFrame
     articles: pd.DataFrame
     customers: pd.DataFrame
@@ -59,6 +61,7 @@ def _ensure_int_ids(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def load_transactions(path: Path | str) -> pd.DataFrame:
+    """Read ``transactions_train.csv`` with small dtypes and parsed dates."""
     df = pd.read_csv(
         path,
         dtype={"article_id": np.int32, "price": np.float32, "sales_channel_id": np.int8},
@@ -69,6 +72,7 @@ def load_transactions(path: Path | str) -> pd.DataFrame:
 
 
 def load_articles(path: Path | str) -> pd.DataFrame:
+    """Read ``articles.csv``; text columns become categoricals, code columns small ints."""
     df = pd.read_csv(path, dtype={"article_id": np.int32})
     for col in ARTICLE_CATEGORICALS:
         if col in df:
@@ -81,6 +85,7 @@ def load_articles(path: Path | str) -> pd.DataFrame:
 
 
 def load_customers(path: Path | str) -> pd.DataFrame:
+    """Read ``customers.csv`` with missing flags filled and int64 customer ids."""
     df = pd.read_csv(path)
     df = _ensure_int_ids(df)
     df["age"] = df["age"].astype(np.float32)
@@ -114,4 +119,5 @@ def load_dataset(raw_dir: Path | str = DEFAULT_RAW_DIR, cache_dir: Path | str | 
 
 
 def memory_mb(df: pd.DataFrame) -> float:
+    """Deep memory usage of a frame in MB."""
     return float(df.memory_usage(deep=True).sum() / 1e6)

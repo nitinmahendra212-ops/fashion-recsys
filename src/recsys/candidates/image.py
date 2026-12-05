@@ -30,6 +30,8 @@ def build_index(vectors: np.ndarray) -> faiss.Index:
 
 
 class ImageEmbeddingCandidates:
+    """Visually similar items to recent purchases, from CLIP embeddings in a FAISS index."""
+
     name = "image"
 
     def __init__(

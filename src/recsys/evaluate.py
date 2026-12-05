@@ -18,6 +18,8 @@ from recsys.split import TimeSplit
 
 @dataclass
 class RunResult:
+    """Metrics and timings for one recommender on the validation week."""
+
     name: str
     metrics: dict[str, float]
     fit_seconds: float
@@ -26,6 +28,8 @@ class RunResult:
 
 @dataclass
 class Report:
+    """All runs on one split, plus the split's size and dates."""
+
     valid_start: str
     valid_end: str
     train_rows: int
@@ -61,6 +65,7 @@ def evaluate_recommenders(split: TimeSplit, recommenders: Sequence[Recommender],
 
 
 def hardware_info() -> dict[str, Any]:
+    """Platform, CPU count and RAM, stored with every results file."""
     info: dict[str, Any] = {
         "platform": platform.platform(),
         "python": platform.python_version(),
@@ -76,6 +81,7 @@ def hardware_info() -> dict[str, Any]:
 
 
 def write_json(payload: dict[str, Any], path: Path | str) -> Path:
+    """Write ``payload`` as indented JSON, creating parent directories."""
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2, default=str) + "\n")
@@ -83,6 +89,7 @@ def write_json(payload: dict[str, Any], path: Path | str) -> Path:
 
 
 def format_table(report: Report) -> str:
+    """Markdown table of the runs in a report."""
     k = report.k
     lines = [f"| Model | MAP@{k} | Recall@{k} | NDCG@{k} |", "|---|---|---|---|"]
     for r in report.runs:

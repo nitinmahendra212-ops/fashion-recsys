@@ -16,6 +16,8 @@ from recsys.candidates import finalize, recent_seeds
 
 
 class RepurchaseCandidates:
+    """The customer's own recent purchases, weighted by recency."""
+
     name = "repurchase"
 
     def __init__(self, days: int = 28, per_user: int = 20, half_life_days: float = 7.0) -> None:

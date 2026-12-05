@@ -51,6 +51,7 @@ def dig(data: Any, *keys: Any) -> Any:
 
 
 def fmt(value: Any, digits: int = 4) -> str:
+    """Format a table cell; ``None`` becomes the missing marker."""
     if value is None:
         return MISSING
     if isinstance(value, bool):
@@ -63,6 +64,7 @@ def fmt(value: Any, digits: int = 4) -> str:
 
 
 def table(header: list[str], rows: list[list[Any]], digits: int = 4) -> str:
+    """Markdown table; the first column is a label, the rest are formatted with ``fmt``."""
     lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
     for row in rows:
         cells = [row[0]] + [fmt(v, digits) for v in row[1:]]
@@ -96,6 +98,7 @@ def main_rows(results: Results) -> list[list[Any]]:
 
 
 def main_table(results: Results) -> str:
+    """Headline model comparison on the validation week."""
     return table(["Model", "MAP@12", "Recall@12", "NDCG@12"], main_rows(results))
 
 
@@ -130,6 +133,7 @@ def _best_image_run(runs: list[dict[str, Any]], max_per_product: int | None = No
 
 
 def coldstart_table(results: Results) -> str:
+    """Cold-start comparison: popularity, plain image similarity and the best tuned variant."""
     runs = dig(results, "coldstart", "runs") or []
     pop = next((r for r in runs if r.get("name") == "popularity_7d"), None)
     plain = next(
@@ -150,6 +154,7 @@ def coldstart_table(results: Results) -> str:
 
 
 def blend_table(results: Results, half_point: int = 3) -> str:
+    """MAP@12 by history length for image only, history only and the blend."""
     runs = {r.get("n"): r for r in dig(results, "blend", "runs") or []}
     rows = []
     for n in BLEND_STEPS:
@@ -164,6 +169,7 @@ def blend_table(results: Results, half_point: int = 3) -> str:
 
 
 def feature_table(results: Results, top: int = 10) -> str:
+    """Top ranker features by mean absolute SHAP value."""
     features = dig(results, "feature_importance", "features") or []
     ranked = sorted(features, key=lambda f: f.get("mean_abs_shap", 0.0), reverse=True)[:top]
     rows = []

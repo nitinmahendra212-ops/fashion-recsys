@@ -29,6 +29,8 @@ from recsys.embeddings import ArticleEmbeddings, ImageEncoder
 
 
 class ImageColdStart:
+    """Recommendations for a customer with no history, from one reference image."""
+
     name = "image_cold_start"
 
     def __init__(
@@ -113,4 +115,5 @@ def reference_item_queries(
 
 
 def recommend_from_references(model: ImageColdStart, queries: Mapping[int, int], k: int = 12) -> Recommendations:
+    """Cold-start lists for ``{customer_id: reference article_id}`` (offline evaluation proxy)."""
     return {c: model.from_article(a, k)["article_id"].astype(int).tolist() for c, a in queries.items()}

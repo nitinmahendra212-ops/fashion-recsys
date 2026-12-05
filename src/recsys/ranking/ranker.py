@@ -42,6 +42,7 @@ def _group_keys(frame: pd.DataFrame) -> list[str]:
 
 
 def drop_queries_without_positives(frame: pd.DataFrame) -> pd.DataFrame:
+    """Remove (week, customer) groups with no positive label; they carry no ranking signal."""
     keys = _group_keys(frame)
     has_pos = frame.groupby(keys, sort=False)["label"].transform("max") > 0
     return frame[has_pos]
@@ -89,6 +90,8 @@ def fill_with_popular(
 
 @dataclass
 class LambdaRanker:
+    """LightGBM LambdaRank over candidate features, grouped by week and customer."""
+
     params: dict[str, Any] = field(default_factory=lambda: dict(DEFAULT_PARAMS))
     num_boost_round: int = 500
     early_stopping_rounds: int | None = 50

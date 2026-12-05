@@ -28,6 +28,7 @@ def _dedup(predicted: Sequence[int], k: int) -> list[int]:
 
 
 def ap_at_k(actual: Sequence[int], predicted: Sequence[int], k: int = 12) -> float:
+    """Average precision at k for one customer (Kaggle MAP@12 definition, duplicates ignored)."""
     if not actual:
         return 0.0
     truth = set(actual)
@@ -41,6 +42,7 @@ def ap_at_k(actual: Sequence[int], predicted: Sequence[int], k: int = 12) -> flo
 
 
 def recall_at_k(actual: Sequence[int], predicted: Sequence[int], k: int = 12) -> float:
+    """Share of the customer's purchased items found in the top k."""
     if not actual:
         return 0.0
     truth = set(actual)
@@ -48,6 +50,7 @@ def recall_at_k(actual: Sequence[int], predicted: Sequence[int], k: int = 12) ->
 
 
 def ndcg_at_k(actual: Sequence[int], predicted: Sequence[int], k: int = 12) -> float:
+    """Binary-relevance NDCG at k for one customer."""
     if not actual:
         return 0.0
     truth = set(actual)
@@ -64,18 +67,22 @@ def _mean_over_truth(fn, truth: Recs, preds: Recs, k: int) -> float:
 
 
 def map_at_k(truth: Recs, preds: Recs, k: int = 12) -> float:
+    """MAP@k over customers in ``truth``; customers without predictions score 0."""
     return _mean_over_truth(ap_at_k, truth, preds, k)
 
 
 def mean_recall_at_k(truth: Recs, preds: Recs, k: int = 12) -> float:
+    """Mean recall@k over customers in ``truth``."""
     return _mean_over_truth(recall_at_k, truth, preds, k)
 
 
 def mean_ndcg_at_k(truth: Recs, preds: Recs, k: int = 12) -> float:
+    """Mean NDCG@k over customers in ``truth``."""
     return _mean_over_truth(ndcg_at_k, truth, preds, k)
 
 
 def evaluate(truth: Recs, preds: Recs, k: int = 12) -> dict[str, float]:
+    """MAP, recall and NDCG at k, number of users and prediction coverage."""
     return {
         f"map@{k}": map_at_k(truth, preds, k),
         f"recall@{k}": mean_recall_at_k(truth, preds, k),

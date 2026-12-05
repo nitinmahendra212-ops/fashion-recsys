@@ -40,12 +40,16 @@ from recsys.ranking.ranker import LambdaRanker, top_k
 
 @dataclass
 class Result:
+    """Recommended article ids and which strategy produced them."""
+
     items: list[int]
     strategy: str
 
 
 @dataclass
 class RecommendationService:
+    """Serves precomputed ranker lists, popular items for unknown customers and image cold start."""
+
     popular: list[int]
     precomputed: dict[int, list[int]] = field(default_factory=dict)
     n_interactions: dict[int, int] = field(default_factory=dict)
@@ -155,6 +159,7 @@ def save_artifacts(
     half_point: float = 3.0,
     extra_meta: Mapping[str, Any] | None = None,
 ) -> Path:
+    """Write the files ``RecommendationService.load`` reads: lists, interaction counts, popular items, embeddings."""
     d = Path(directory)
     d.mkdir(parents=True, exist_ok=True)
     rows = [(c, a, r) for c, items in recommendations.items() for r, a in enumerate(items, start=1)]

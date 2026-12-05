@@ -16,6 +16,8 @@ Recommendations = dict[int, list[int]]
 
 
 class Recommender(Protocol):
+    """Anything with ``fit(transactions)`` and ``recommend(customer_ids, k)``."""
+
     name: str
 
     def fit(self, transactions: pd.DataFrame) -> Recommender: ...

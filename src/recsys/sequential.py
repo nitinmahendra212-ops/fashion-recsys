@@ -37,6 +37,8 @@ PAD = 0
 
 @dataclass
 class SASRecConfig:
+    """Model and training settings for SASRec."""
+
     max_len: int = 50
     dim: int = 64
     heads: int = 2
@@ -95,6 +97,7 @@ def build_sequences(transactions: pd.DataFrame, vocab: ItemVocab, max_len: int) 
 
 
 def pad_left(seqs: Iterable[np.ndarray], max_len: int) -> np.ndarray:
+    """Stack sequences into a ``(n, max_len)`` array, keeping the last items and left-padding with 0."""
     seqs = list(seqs)
     out = np.zeros((len(seqs), max_len), dtype=np.int64)
     for i, s in enumerate(seqs):
@@ -105,6 +108,8 @@ def pad_left(seqs: Iterable[np.ndarray], max_len: int) -> np.ndarray:
 
 
 class SASRec(nn.Module):
+    """Causal transformer over item sequences; item embeddings are shared with the output layer."""
+
     def __init__(self, n_items: int, config: SASRecConfig) -> None:
         super().__init__()
         self.config = config
@@ -172,6 +177,7 @@ def training_pairs(sequences: dict[int, np.ndarray], max_len: int) -> tuple[np.n
 
 
 def resolve_device(device: str) -> torch.device:
+    """Map ``auto`` to cuda, then mps, then cpu; other values pass through."""
     if device == "auto":
         if torch.cuda.is_available():
             return torch.device("cuda")

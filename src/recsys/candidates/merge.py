@@ -56,6 +56,7 @@ def merge_candidates(frames: Iterable[pd.DataFrame]) -> pd.DataFrame:
 
 
 def sources_in(merged: pd.DataFrame) -> list[str]:
+    """Names of the candidate sources present in a merged frame."""
     return [c[: -len("_rank")] for c in merged.columns if c.endswith("_rank") and c != "best_rank"]
 
 
@@ -112,6 +113,7 @@ def candidate_recall_report(
 
 
 def format_report(report: Mapping[str, Any]) -> str:
+    """Markdown table for a ``candidate_recall_report`` result."""
     lines = ["| Source | Recall | Users covered | Avg candidates |", "|---|---|---|---|"]
     for src, m in report["sources"].items():
         lines.append(f"| {src} | {m['recall']:.4f} | {m['users_covered']:.3f} | {m['avg_candidates']:.1f} |")
