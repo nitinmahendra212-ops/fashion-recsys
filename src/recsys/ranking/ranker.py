@@ -97,7 +97,7 @@ class LambdaRanker:
     best_iteration: int = 0
     history: dict[str, list[float]] = field(default_factory=dict)
 
-    def fit(self, train: pd.DataFrame, valid: pd.DataFrame | None = None) -> "LambdaRanker":
+    def fit(self, train: pd.DataFrame, valid: pd.DataFrame | None = None) -> LambdaRanker:
         """Train on ``train``; ``valid`` (with labels) drives early stopping."""
         self.features = feature_columns(train)
         train = drop_queries_without_positives(train)
@@ -159,7 +159,7 @@ class LambdaRanker:
         return out
 
     @classmethod
-    def load(cls, path: Path | str) -> "LambdaRanker":
+    def load(cls, path: Path | str) -> LambdaRanker:
         booster = lgb.Booster(model_file=str(path))
         return cls(booster=booster, features=booster.feature_name(), best_iteration=0)
 

@@ -18,7 +18,7 @@ Recommendations = dict[int, list[int]]
 class Recommender(Protocol):
     name: str
 
-    def fit(self, transactions: pd.DataFrame) -> "Recommender": ...
+    def fit(self, transactions: pd.DataFrame) -> Recommender: ...
 
     def recommend(self, customer_ids: Iterable[int], k: int = 12) -> Recommendations: ...
 
@@ -52,7 +52,7 @@ class PopularityRecommender:
         self.name = "popularity_global" if days is None else f"popularity_{days}d"
         self._top: list[int] = []
 
-    def fit(self, transactions: pd.DataFrame) -> "PopularityRecommender":
+    def fit(self, transactions: pd.DataFrame) -> PopularityRecommender:
         self._top = top_items(transactions, n=200, days=self.days)
         return self
 
@@ -77,7 +77,7 @@ class RepurchaseRecommender:
         self._history: dict[int, list[int]] = {}
         self._popular: list[int] = []
 
-    def fit(self, transactions: pd.DataFrame) -> "RepurchaseRecommender":
+    def fit(self, transactions: pd.DataFrame) -> RepurchaseRecommender:
         self._popular = top_items(transactions, n=200, days=self.popular_days)
         recent = _recent(transactions, self.lookback_days)
         if recent.empty:

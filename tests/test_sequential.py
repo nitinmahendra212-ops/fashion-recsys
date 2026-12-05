@@ -91,7 +91,7 @@ def test_sampled_softmax_ignores_padding_and_target_collisions():
     loss = sampled_softmax_loss(hidden, targets, emb, negatives)
     h = hidden[0, 1:]
     manual = []
-    for row, t in zip(h, [2, 3]):
+    for row, t in zip(h, [2, 3], strict=True):
         logits = torch.cat([(row * emb[t]).sum().view(1), torch.stack([row @ emb[n] for n in [2, 4, 5] if n != t])])
         manual.append(-torch.log_softmax(logits, 0)[0])
     assert torch.isclose(loss, torch.stack(manual).mean(), atol=1e-5)

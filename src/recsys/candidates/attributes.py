@@ -108,7 +108,7 @@ class AttributeSimilarityCandidates:
         self.pairs = pd.DataFrame(columns=["article_id", "neighbour", "weight"])
         self._seeds = pd.DataFrame(columns=["customer_id", "article_id", "seed_w"])
 
-    def fit(self, transactions: pd.DataFrame) -> "AttributeSimilarityCandidates":
+    def fit(self, transactions: pd.DataFrame) -> AttributeSimilarityCandidates:
         last = transactions["t_dat"].max().normalize()
         recent = transactions[transactions["t_dat"] >= last - pd.Timedelta(days=self.pool_days - 1)]
         self._seeds = recent_seeds(transactions, self.seed_days, self.seeds_per_user, self.half_life_days)

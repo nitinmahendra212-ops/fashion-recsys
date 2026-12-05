@@ -33,11 +33,11 @@ from recsys.baselines import top_items  # noqa: E402
 from recsys.data import load_dataset  # noqa: E402
 from recsys.evaluate import hardware_info, write_json  # noqa: E402
 from recsys.metrics import evaluate  # noqa: E402
+from recsys.pipeline import classic_sources  # noqa: E402
 from recsys.ranking.explain import feature_importance, plot_importance, shap_importance  # noqa: E402
 from recsys.ranking.features import WeekFrame, build_week, stack_weeks  # noqa: E402
 from recsys.ranking.ranker import LambdaRanker, candidate_order_scores, fill_with_popular, top_k  # noqa: E402
 from recsys.sequential import SASRecCandidates, SASRecConfig  # noqa: E402
-from recsys.pipeline import classic_sources  # noqa: E402
 from recsys.synthetic import make_sample_dataset  # noqa: E402
 
 

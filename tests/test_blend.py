@@ -22,7 +22,7 @@ def test_history_weight_grows_with_interactions():
     weights = [history_weight(n, half_point=3) for n in range(0, 20)]
     assert weights[0] == 0.0
     assert weights[3] == pytest.approx(0.5)
-    assert all(a < b for a, b in zip(weights, weights[1:]))
+    assert all(a < b for a, b in zip(weights, weights[1:], strict=False))
     assert weights[-1] < 1.0
     assert history_weight(5, half_point=0) == 1.0
 

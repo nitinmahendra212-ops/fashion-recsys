@@ -49,7 +49,7 @@ class CooccurrenceCandidates:
         self.pairs: pd.DataFrame = pd.DataFrame(columns=["article_id", "neighbour", "weight"])
         self._seeds: pd.DataFrame = pd.DataFrame(columns=["customer_id", "article_id", "seed_w"])
 
-    def fit(self, transactions: pd.DataFrame) -> "CooccurrenceCandidates":
+    def fit(self, transactions: pd.DataFrame) -> CooccurrenceCandidates:
         self.pairs = self._pair_weights(_window(transactions, self.window_days))
         self._seeds = self._seed_items(transactions)
         return self

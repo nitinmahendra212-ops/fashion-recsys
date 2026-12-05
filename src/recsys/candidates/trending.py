@@ -60,7 +60,7 @@ class SegmentTrendingCandidates:
         channel = self._channel.reindex(ids).fillna(0).astype("int8").to_numpy()
         return pd.DataFrame({"customer_id": ids, "age_band": age, "channel": channel})
 
-    def fit(self, transactions: pd.DataFrame) -> "SegmentTrendingCandidates":
+    def fit(self, transactions: pd.DataFrame) -> SegmentTrendingCandidates:
         self._channel = preferred_channel(transactions)
         last = transactions["t_dat"].max().normalize()
         recent = transactions[transactions["t_dat"] >= last - pd.Timedelta(days=self.window_days - 1)]

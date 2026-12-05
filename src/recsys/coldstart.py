@@ -53,7 +53,7 @@ class ImageColdStart:
         self.product_code = product
         self.popularity = pd.Series(dtype="float32")
 
-    def fit(self, transactions: pd.DataFrame) -> "ImageColdStart":
+    def fit(self, transactions: pd.DataFrame) -> ImageColdStart:
         self.index.fit(transactions)
         last = transactions["t_dat"].max().normalize()
         recent = transactions[transactions["t_dat"] >= last - pd.Timedelta(days=self.popularity_days - 1)]

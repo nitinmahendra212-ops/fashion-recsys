@@ -11,8 +11,9 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 Results = Mapping[str, Mapping[str, Any]]
 
@@ -132,7 +133,8 @@ def coldstart_table(results: Results) -> str:
     runs = dig(results, "coldstart", "runs") or []
     pop = next((r for r in runs if r.get("name") == "popularity_7d"), None)
     plain = next(
-        (r for r in runs if r.get("name") == "image" and not r.get("popularity_weight") and not r.get("max_per_product")),
+        (r for r in runs
+         if r.get("name") == "image" and not r.get("popularity_weight") and not r.get("max_per_product")),
         None,
     )
     best = _best_image_run(runs, max_per_product=1)
@@ -260,9 +262,11 @@ def make_plots(results: Results, out_dir: str | Path) -> dict[str, Path]:
     if runs:
         fig, ax = plt.subplots(figsize=(6, 4))
         ns = [r["n"] for r in runs]
-        keys = ["image", "history"] + sorted((k for k in runs[0] if k.startswith("blend_h")), key=lambda k: float(k[len("blend_h"):]))
+        blends = [k for k in runs[0] if k.startswith("blend_h")]
+        keys = ["image", "history"] + sorted(blends, key=lambda k: float(k[len("blend_h"):]))
         for key in keys:
-            ax.plot(ns, [dig(r, key, "map@12") or 0.0 for r in runs], marker="o", label=key.replace("blend_h", "blend, half_point "))
+            label = key.replace("blend_h", "blend, half_point ")
+            ax.plot(ns, [dig(r, key, "map@12") or 0.0 for r in runs], marker="o", label=label)
         ax.set_xlabel("purchases in history")
         ax.set_ylabel("MAP@12")
         ax.legend()
@@ -272,9 +276,11 @@ def make_plots(results: Results, out_dir: str | Path) -> dict[str, Path]:
         fig.savefig(written["blend"], dpi=120)
         plt.close(fig)
 
-    cand = [(s, dig(results, "candidates", "sources", s, "recall") or dig(results, "sasrec", "candidates", "sources", s, "recall"))
-            for s in CANDIDATE_SOURCES]
-    cand = [(s, r) for s, r in cand if r is not None]
+    recall = {
+        s: dig(results, "candidates", "sources", s, "recall") or dig(results, "sasrec", "candidates", "sources", s, "recall")
+        for s in CANDIDATE_SOURCES
+    }
+    cand = [(s, r) for s, r in recall.items() if r is not None]
     if cand:
         fig, ax = plt.subplots(figsize=(6, 3.5))
         ax.bar([c[0] for c in cand], [c[1] for c in cand], color="#55A868")

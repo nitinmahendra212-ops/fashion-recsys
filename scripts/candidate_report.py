@@ -19,8 +19,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from recsys.candidates.merge import candidate_recall_report, format_report, merge_candidates  # noqa: E402
 from recsys.data import load_dataset  # noqa: E402
 from recsys.evaluate import hardware_info, write_json  # noqa: E402
-from recsys.split import time_split  # noqa: E402
 from recsys.pipeline import classic_sources  # noqa: E402
+from recsys.split import time_split  # noqa: E402
 from recsys.synthetic import make_sample_dataset  # noqa: E402
 
 

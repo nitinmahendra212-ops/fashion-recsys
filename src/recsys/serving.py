@@ -91,13 +91,13 @@ class RecommendationService:
         return self.from_vector(vector, k, customer_id)
 
     @classmethod
-    def load(cls, directory: Path | str, encode: ImageEncoder | None = None) -> "RecommendationService":
+    def load(cls, directory: Path | str, encode: ImageEncoder | None = None) -> RecommendationService:
         d = Path(directory)
         meta = json.loads((d / "meta.json").read_text())
         recs = pd.read_parquet(d / "recommendations.parquet").sort_values(["customer_id", "rank"])
         precomputed = {int(c): g.astype(int).tolist() for c, g in recs.groupby("customer_id", sort=False)["article_id"]}
         counts = pd.read_parquet(d / "interactions.parquet")
-        n_interactions = dict(zip(counts["customer_id"].astype(int), counts["n"].astype(int)))
+        n_interactions = dict(zip(counts["customer_id"].astype(int), counts["n"].astype(int), strict=True))
         cold = None
         if (d / "embeddings.npz").exists():
             recent = pd.read_parquet(d / "recent_transactions.parquet")

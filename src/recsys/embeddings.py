@@ -51,7 +51,7 @@ class ArticleEmbeddings:
     def __len__(self) -> int:
         return len(self.article_ids)
 
-    def subset(self, article_ids: Iterable[int]) -> "ArticleEmbeddings":
+    def subset(self, article_ids: Iterable[int]) -> ArticleEmbeddings:
         wanted = np.asarray(list(article_ids), dtype=np.int64)
         mask = np.isin(self.article_ids, wanted)
         return ArticleEmbeddings(self.article_ids[mask], self.vectors[mask])
@@ -63,7 +63,7 @@ class ArticleEmbeddings:
         return out
 
     @classmethod
-    def load(cls, path: Path | str) -> "ArticleEmbeddings":
+    def load(cls, path: Path | str) -> ArticleEmbeddings:
         with np.load(path) as data:
             return cls(data["article_ids"], data["vectors"].astype(np.float32))
 

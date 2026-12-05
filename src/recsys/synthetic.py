@@ -172,7 +172,7 @@ def make_image_embeddings(articles: pd.DataFrame, dim: int = 32, noise: float = 
     vectors = np.stack(
         [
             2.0 * type_dirs[t] + 0.7 * colour_dirs[c] + product_dirs[p] + noise * rng.normal(size=dim)
-            for t, c, p in zip(types, colours, articles["product_code"])
+            for t, c, p in zip(types, colours, articles["product_code"], strict=True)
         ]
     )
     return ArticleEmbeddings(articles["article_id"].to_numpy(), vectors)

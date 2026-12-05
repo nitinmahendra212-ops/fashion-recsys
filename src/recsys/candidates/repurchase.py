@@ -24,7 +24,7 @@ class RepurchaseCandidates:
         self.half_life_days = half_life_days
         self._seeds = pd.DataFrame(columns=["customer_id", "article_id", "seed_w"])
 
-    def fit(self, transactions: pd.DataFrame) -> "RepurchaseCandidates":
+    def fit(self, transactions: pd.DataFrame) -> RepurchaseCandidates:
         self._seeds = recent_seeds(transactions, self.days, self.per_user, self.half_life_days)
         return self
 

@@ -59,7 +59,7 @@ class ItemVocab:
         self._index = pd.Series(np.arange(1, len(self.article_ids) + 1), index=self.article_ids)
 
     @classmethod
-    def from_transactions(cls, transactions: pd.DataFrame, min_count: int = 1) -> "ItemVocab":
+    def from_transactions(cls, transactions: pd.DataFrame, min_count: int = 1) -> ItemVocab:
         counts = transactions["article_id"].value_counts()
         return cls(counts.index[counts >= min_count])
 
@@ -251,7 +251,7 @@ class SASRecCandidates:
         self._seqs: dict[int, np.ndarray] = {}
         self._pool = np.zeros(0, dtype=np.int64)
 
-    def fit(self, transactions: pd.DataFrame) -> "SASRecCandidates":
+    def fit(self, transactions: pd.DataFrame) -> SASRecCandidates:
         if self.model is None or self.refit:
             self._train(transactions)
         assert self.vocab is not None
