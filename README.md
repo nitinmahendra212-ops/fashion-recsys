@@ -278,6 +278,23 @@ For tests and quick experiments, `recsys.synthetic.make_sample_dataset()` return
 
 Tables and plots below are generated from the JSON files in `results/` by `python scripts/make_report.py`; rerun it after adding a new result file. Plots go to `results/plots/`.
 
+Full set of runs, in order (CPU, laptop; image embeddings come from the Colab notebook first):
+
+```bash
+python scripts/run_baselines.py
+python scripts/candidate_report.py
+python scripts/train_ranker.py
+python scripts/tune_ranker.py --trials 40
+python scripts/train_ranker.py --params results/ranker_tuning.json --out results/ranker_tuned.json \
+    --importance-out results/feature_importance_tuned.json
+python scripts/train_sasrec.py
+python scripts/train_ranker.py --sasrec --out results/ranker_sasrec.json \
+    --importance-out results/feature_importance_sasrec.json
+python scripts/eval_coldstart.py
+python scripts/eval_blend.py
+python scripts/make_report.py
+```
+
 <!-- results:start -->
 Validation week 2020-09-16 to 2020-09-22, all customers with a purchase in that week.
 
