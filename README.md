@@ -95,6 +95,15 @@ python scripts/run_baselines.py --sample   # synthetic data, runs in a second
 
 Runs global popularity, last-week popularity and repurchase-then-popular against the validation week and records metrics, timings, dataset size and hardware.
 
+The script also splits MAP@12 by how many purchases each validation customer made in the training window (`0`, `1-4`, `5-19`, `20+`) and stores it under `by_segment`. Repurchase only pays off for customers with history, so the split shows where each model earns its score. The same breakdown works for any recommender:
+
+```python
+from recsys.segments import activity_segments, evaluate_by_segment
+
+segments = activity_segments(split.train, list(truth))
+evaluate_by_segment(truth, my_recs, segments)   # {"0": {...}, "1-4": {...}, ...}
+```
+
 ### Candidate sources
 
 ```python

@@ -100,3 +100,13 @@ def test_build_serving_sample(tmp_path):
     service = RecommendationService.load(out)
     assert service.precomputed and service.cold is not None
     assert service.meta["active_days"] == 14
+
+
+def test_run_baselines_sample_writes_segments(tmp_path):
+    out = tmp_path / "baselines.json"
+    assert _load("run_baselines").main(["--sample", "--out", str(out)]) == 0
+    payload = json.loads(out.read_text())
+    names = {r["name"] for r in payload["runs"]}
+    assert set(payload["by_segment"]) == names
+    for segs in payload["by_segment"].values():
+        assert sum(m["users"] for m in segs.values()) == payload["valid_users"]

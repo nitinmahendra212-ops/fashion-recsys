@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from recsys.baselines import PopularityRecommender, RepurchaseRecommender  # noqa: E402
 from recsys.data import load_dataset  # noqa: E402
 from recsys.evaluate import evaluate_recommenders, format_table, hardware_info, write_json  # noqa: E402
+from recsys.segments import activity_segments, evaluate_by_segment, format_segment_table  # noqa: E402
 from recsys.split import time_split  # noqa: E402
 from recsys.synthetic import make_sample_dataset  # noqa: E402
 
@@ -44,6 +45,16 @@ def main(argv: list[str] | None = None) -> int:
     report = evaluate_recommenders(split, recommenders)
     print(format_table(report))
 
+    truth = split.ground_truth()
+    segments = activity_segments(split.train, list(truth))
+    by_segment = {
+        rec.name: evaluate_by_segment(truth, rec.recommend(list(truth), k=report.k), segments, report.k)
+        for rec in recommenders
+    }
+    print()
+    print(f"MAP@{report.k} by training purchases (users per bucket):")
+    print(format_segment_table(by_segment, report.k))
+
     payload = {
         "experiment": "baselines",
         "dataset": "synthetic" if args.sample else "hm-personalized-fashion",
@@ -54,6 +65,7 @@ def main(argv: list[str] | None = None) -> int:
         },
         "config": {"train_days": args.train_days, "val_days": 7, "k": report.k},
         **report.to_dict(),
+        "by_segment": by_segment,
         "load_seconds": round(load_s, 1),
         "total_seconds": round(time.perf_counter() - start, 1),
         "hardware": hardware_info(),
