@@ -83,10 +83,11 @@ def mean_ndcg_at_k(truth: Recs, preds: Recs, k: int = 12) -> float:
 
 def evaluate(truth: Recs, preds: Recs, k: int = 12) -> dict[str, float]:
     """MAP, recall and NDCG at k, number of users and prediction coverage."""
+    covered = [u in preds and len(preds[u]) > 0 for u, v in truth.items() if v]
     return {
         f"map@{k}": map_at_k(truth, preds, k),
         f"recall@{k}": mean_recall_at_k(truth, preds, k),
         f"ndcg@{k}": mean_ndcg_at_k(truth, preds, k),
-        "users": float(sum(1 for v in truth.values() if v)),
-        "coverage": float(np.mean([u in preds and len(preds[u]) > 0 for u, v in truth.items() if v])) if truth else 0.0,
+        "users": float(len(covered)),
+        "coverage": float(np.mean(covered)) if covered else 0.0,
     }

@@ -52,3 +52,10 @@ def test_map_skips_users_without_truth_and_penalises_missing_preds():
 
 def test_map_empty_truth():
     assert map_at_k({}, {1: [1]}) == 0.0
+
+
+def test_evaluate_all_truth_lists_empty():
+    res = evaluate({1: [], 2: []}, {1: [10]})
+    assert res["users"] == 0
+    assert res["coverage"] == 0.0
+    assert not any(math.isnan(v) for v in res.values())
