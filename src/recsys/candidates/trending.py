@@ -14,7 +14,7 @@ from collections.abc import Iterable, Sequence
 import numpy as np
 import pandas as pd
 
-from recsys.candidates import finalize
+from recsys.candidates import finalize, recent_window
 
 DEFAULT_AGE_BINS: tuple[float, ...] = (0, 22, 27, 33, 42, 55, 120)
 
@@ -64,8 +64,7 @@ class SegmentTrendingCandidates:
 
     def fit(self, transactions: pd.DataFrame) -> SegmentTrendingCandidates:
         self._channel = preferred_channel(transactions)
-        last = transactions["t_dat"].max().normalize()
-        recent = transactions[transactions["t_dat"] >= last - pd.Timedelta(days=self.window_days - 1)]
+        recent, last = recent_window(transactions, self.window_days)
         age_days = (last - recent["t_dat"].dt.normalize()).dt.days.to_numpy()
         weighted = recent[["customer_id", "article_id"]].assign(w=np.power(0.5, age_days / self.half_life_days))
         seg = self.segments(weighted["customer_id"].unique())

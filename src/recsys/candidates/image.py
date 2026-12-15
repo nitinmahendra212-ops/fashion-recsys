@@ -18,7 +18,7 @@ import faiss
 import numpy as np
 import pandas as pd
 
-from recsys.candidates import expand_seeds, recent_seeds
+from recsys.candidates import expand_seeds, recent_seeds, recent_window
 from recsys.embeddings import ArticleEmbeddings, l2_normalize
 
 
@@ -57,8 +57,7 @@ class ImageEmbeddingCandidates:
         self._seeds = pd.DataFrame(columns=["customer_id", "article_id", "seed_w"])
 
     def fit(self, transactions: pd.DataFrame) -> ImageEmbeddingCandidates:
-        last = transactions["t_dat"].max().normalize()
-        recent = transactions[transactions["t_dat"] >= last - pd.Timedelta(days=self.pool_days - 1)]
+        recent, _ = recent_window(transactions, self.pool_days)
         pool = self.embeddings.subset(recent["article_id"].unique())
         self.pool_ids = pool.article_ids
         self.index = build_index(pool.vectors) if len(pool) else None

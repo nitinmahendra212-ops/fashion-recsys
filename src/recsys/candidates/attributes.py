@@ -22,7 +22,7 @@ import pandas as pd
 from scipy import sparse
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from recsys.candidates import expand_seeds, recent_seeds
+from recsys.candidates import expand_seeds, recent_seeds, recent_window
 
 TEXT_COLUMNS: tuple[str, ...] = (
     "prod_name",
@@ -111,8 +111,7 @@ class AttributeSimilarityCandidates:
         self._seeds = pd.DataFrame(columns=["customer_id", "article_id", "seed_w"])
 
     def fit(self, transactions: pd.DataFrame) -> AttributeSimilarityCandidates:
-        last = transactions["t_dat"].max().normalize()
-        recent = transactions[transactions["t_dat"] >= last - pd.Timedelta(days=self.pool_days - 1)]
+        recent, _ = recent_window(transactions, self.pool_days)
         self._seeds = recent_seeds(transactions, self.seed_days, self.seeds_per_user, self.half_life_days)
         pool = self._rows(recent["article_id"].unique())
         sources = self._rows(self._seeds["article_id"].unique())

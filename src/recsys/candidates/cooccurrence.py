@@ -18,12 +18,7 @@ from collections.abc import Iterable
 import numpy as np
 import pandas as pd
 
-from recsys.candidates import expand_seeds, recent_seeds
-
-
-def _window(transactions: pd.DataFrame, days: int) -> pd.DataFrame:
-    cutoff = transactions["t_dat"].max().normalize() - pd.Timedelta(days=days - 1)
-    return transactions[transactions["t_dat"] >= cutoff]
+from recsys.candidates import expand_seeds, recent_seeds, recent_window
 
 
 class CooccurrenceCandidates:
@@ -52,12 +47,14 @@ class CooccurrenceCandidates:
         self._seeds: pd.DataFrame = pd.DataFrame(columns=["customer_id", "article_id", "seed_w"])
 
     def fit(self, transactions: pd.DataFrame) -> CooccurrenceCandidates:
-        self.pairs = self._pair_weights(_window(transactions, self.window_days))
+        self.pairs = self._pair_weights(recent_window(transactions, self.window_days)[0])
         self._seeds = self._seed_items(transactions)
         return self
 
     def _pair_weights(self, tx: pd.DataFrame) -> pd.DataFrame:
         # one row per (customer, article, day) keeps the self-join small
+        if tx.empty:
+            return pd.DataFrame(columns=["article_id", "neighbour", "weight"])
         events = tx[["customer_id", "article_id", "t_dat"]].drop_duplicates()
         # a handful of resellers buy hundreds of items; capping them keeps the
         # join roughly linear in the number of events

@@ -14,6 +14,18 @@ import pandas as pd
 CANDIDATE_COLUMNS = ["customer_id", "article_id", "score", "rank", "source"]
 
 
+def recent_window(transactions: pd.DataFrame, days: int) -> tuple[pd.DataFrame, pd.Timestamp]:
+    """Rows from the last ``days`` calendar days and the last day itself.
+
+    For empty input returns the (empty) frame and ``NaT`` so callers can fit on
+    no history without special-casing it.
+    """
+    if transactions.empty:
+        return transactions, pd.NaT
+    last = transactions["t_dat"].max().normalize()
+    return transactions[transactions["t_dat"] >= last - pd.Timedelta(days=days - 1)], last
+
+
 def recent_seeds(
     transactions: pd.DataFrame,
     days: int = 28,
@@ -26,10 +38,9 @@ def recent_seeds(
     ``half_life_days`` before the last date in ``transactions``. Item-to-item
     sources expand these seeds into candidates.
     """
-    if transactions.empty:
+    recent, last = recent_window(transactions, days)
+    if recent.empty:
         return pd.DataFrame(columns=["customer_id", "article_id", "seed_w"])
-    last = transactions["t_dat"].max().normalize()
-    recent = transactions[transactions["t_dat"] >= last - pd.Timedelta(days=days - 1)]
     age = (last - recent["t_dat"].dt.normalize()).dt.days.to_numpy()
     seeds = recent[["customer_id", "article_id"]].assign(seed_w=np.power(0.5, age / half_life_days))
     seeds = seeds.groupby(["customer_id", "article_id"], as_index=False)["seed_w"].max()
