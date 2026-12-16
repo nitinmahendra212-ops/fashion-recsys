@@ -6,6 +6,7 @@
 - [x] Time-based train/validation split utility
 - [x] Evaluation metrics: MAP@12, Recall@12, NDCG@12 with tests
 - [x] Metrics broken down by customer activity (purchases in the training window)
+- [x] Paired bootstrap intervals for the difference between two models
 
 ## Baselines
 - [x] Popularity baseline (global and recent-weeks)
