@@ -27,6 +27,9 @@ def test_train_ranker_sample(tmp_path):
     payload = json.loads(out.read_text())
     assert set(payload["metrics"]) == {"ranker", "candidate_order", "popularity_7d"}
     assert payload["metrics"]["ranker"]["coverage"] == 1.0
+    assert set(payload["ranker_vs"]) == {"candidate_order", "popularity_7d"}
+    gain = payload["metrics"]["ranker"]["map@12"] - payload["metrics"]["popularity_7d"]["map@12"]
+    assert payload["ranker_vs"]["popularity_7d"]["diff"] == pytest.approx(gain, abs=2e-5)
     assert (tmp_path / "fi.png").exists()
     assert json.loads((tmp_path / "fi.json").read_text())["features"]
 

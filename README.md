@@ -104,6 +104,19 @@ segments = activity_segments(split.train, list(truth))
 evaluate_by_segment(truth, my_recs, segments)   # {"0": {...}, "1-4": {...}, ...}
 ```
 
+### Comparing two models
+
+Most customers score 0 on MAP@12 whichever model is used, so a small difference in the mean can be noise. `recsys.significance` resamples customers and gives a 95% interval for the per-customer difference between two models:
+
+```python
+from recsys.significance import paired_bootstrap
+
+res = paired_bootstrap(truth, ranker_recs, popular_recs)   # both evaluated on the same customers
+print(res.diff, res.ci_low, res.ci_high, res.significant)
+```
+
+`train_ranker.py` stores this under `ranker_vs` for the ranker against the candidate order and last-week popularity. The interval covers which customers happened to shop in the validation week, not week-to-week variation or training seeds.
+
 ### Candidate sources
 
 ```python

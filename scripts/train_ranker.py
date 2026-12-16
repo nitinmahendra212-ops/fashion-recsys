@@ -38,6 +38,7 @@ from recsys.ranking.explain import feature_importance, plot_importance, shap_imp
 from recsys.ranking.features import WeekFrame, build_week, stack_weeks  # noqa: E402
 from recsys.ranking.ranker import LambdaRanker, candidate_order_scores, fill_with_popular, top_k  # noqa: E402
 from recsys.sequential import SASRecCandidates, SASRecConfig  # noqa: E402
+from recsys.significance import compare_to_references  # noqa: E402
 from recsys.synthetic import make_sample_dataset  # noqa: E402
 
 
@@ -108,13 +109,18 @@ def main(argv: list[str] | None = None) -> int:
     popular = top_items(history, n=12, days=7)
     truth = valid.truth
     users = list(truth)
-    results = {
-        "ranker": model.evaluate(valid.frame, truth, popular),
-        "candidate_order": evaluate(truth, fill_with_popular(top_k(valid.frame, candidate_order_scores(valid.frame)), users, popular)),
-        "popularity_7d": evaluate(truth, fill_with_popular({}, users, popular)),
+    recs = {
+        "ranker": model.recommend(valid.frame, users, popular),
+        "candidate_order": fill_with_popular(top_k(valid.frame, candidate_order_scores(valid.frame)), users, popular),
+        "popularity_7d": fill_with_popular({}, users, popular),
     }
+    results = {name: evaluate(truth, r) for name, r in recs.items()}
     for name, m in results.items():
         print(f"{name:16s} map@12 {m['map@12']:.4f}  recall@12 {m['recall@12']:.4f}  ndcg@12 {m['ndcg@12']:.4f}")
+
+    comparisons = compare_to_references(truth, recs["ranker"], {n: r for n, r in recs.items() if n != "ranker"})
+    for name, c in comparisons.items():
+        print(f"ranker vs {name}: map@12 {c['diff']:+.4f}  95% CI [{c['ci_low']:+.4f}, {c['ci_high']:+.4f}]")
 
     importance = feature_importance(model.booster).merge(
         shap_importance(model.booster, valid.frame.reindex(columns=model.features), max_rows=50_000), on="feature"
@@ -146,6 +152,7 @@ def main(argv: list[str] | None = None) -> int:
             "n_features": len(model.features),
         },
         "metrics": {k: {m: round(v, 5) for m, v in r.items()} for k, r in results.items()},
+        "ranker_vs": comparisons,
         "seconds": {**timings, "total": round(time.perf_counter() - start, 1)},
         "hardware": hardware_info(),
     }

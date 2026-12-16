@@ -10,6 +10,7 @@ from recsys.report import (
     START_MARKER,
     candidate_table,
     coldstart_table,
+    comparison_table,
     dig,
     load_results,
     main_table,
@@ -158,3 +159,12 @@ def test_make_report_script(tmp_path):
     text = readme.read_text()
     assert "![models](results/plots/models.png)" in text
     assert (results / "plots" / "blend.png").exists()
+
+
+def test_comparison_table_only_with_data():
+    assert comparison_table({"ranker": {"metrics": {}}}) is None
+    assert "paired bootstrap" not in results_markdown({})
+    results = {"ranker": {"ranker_vs": {"popularity_7d": {"diff": 0.01, "ci_low": 0.008, "ci_high": 0.012}}}}
+    assert "| Popularity (last week) | +0.0100 | [+0.0080, +0.0120] |" in comparison_table(results)
+    text = results_markdown(results)
+    assert text.index("| Model |") < text.index("paired bootstrap") < text.index("Candidate recall")

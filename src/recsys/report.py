@@ -102,6 +102,16 @@ def main_table(results: Results) -> str:
     return table(["Model", "MAP@12", "Recall@12", "NDCG@12"], main_rows(results))
 
 
+def comparison_table(results: Results) -> str | None:
+    """MAP@12 gain of the ranker over each reference with its bootstrap interval; ``None`` without data."""
+    labels = {"popularity_7d": "Popularity (last week)", "candidate_order": "Candidates in source order"}
+    rows: list[list[Any]] = []
+    for name, c in (dig(results, "ranker", "ranker_vs") or {}).items():
+        interval = f"[{c['ci_low']:+.4f}, {c['ci_high']:+.4f}]"
+        rows.append([labels.get(name, name), f"{c['diff']:+.4f}", interval])
+    return table(["Ranker vs", "MAP@12 difference", "95% CI"], rows) if rows else None
+
+
 def _avg(value: Any) -> str:
     return MISSING if value is None else f"{value:.1f}"
 
@@ -217,6 +227,9 @@ def results_markdown(results: Results, plots: Mapping[str, str] | None = None) -
         "between feature value and SHAP value):",
         feature_table(results),
     ]
+    comparison = comparison_table(results)
+    if comparison:
+        parts[2:2] = ["Ranker gain per customer, paired bootstrap over customers:", comparison]
     for name, path in (plots or {}).items():
         parts.append(f"![{name}]({path})")
     real = {k: v for k, v in results.items() if v.get("dataset") not in (None, "synthetic")}
