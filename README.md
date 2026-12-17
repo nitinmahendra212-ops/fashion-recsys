@@ -272,7 +272,7 @@ curl -F image=@reference.jpg -F customer_id=<id> localhost:8000/recommend/from-i
 | `POST /recommend/from-image` | `image` for anonymous requests, `blend` when `customer_id` has a precomputed list |
 | `GET /health` | number of customers loaded, whether cold start and the image encoder are available |
 
-Customer ids can be the hex ids from the Kaggle files or the int64 ids used internally. `RECSYS_IMAGE_ENCODER=none` skips loading CLIP (the image endpoint then returns 503). `python scripts/build_serving.py --sample` builds a small artifact directory from synthetic data for trying the API without the dataset.
+Customer ids can be the hex ids from the Kaggle files or the int64 ids used internally. Image encoding runs in worker threads, two at a time, so lookups for known customers stay fast while photos are processed. `RECSYS_IMAGE_ENCODER=none` skips loading CLIP (the image endpoint then returns 503). `python scripts/build_serving.py --sample` builds a small artifact directory from synthetic data for trying the API without the dataset.
 
 With Docker (CPU-only torch; the artifact directory is mounted, not baked in):
 

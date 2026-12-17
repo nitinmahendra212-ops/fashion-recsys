@@ -1,3 +1,7 @@
+import asyncio
+import threading
+import time
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -5,6 +9,7 @@ import pytest
 pytest.importorskip("fastapi")
 pytest.importorskip("httpx")
 
+import httpx  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 from recsys.api import create_app, parse_customer_id  # noqa: E402
@@ -80,3 +85,60 @@ def test_from_image_errors(client):
     no_encoder = TestClient(create_app(_service(with_encoder=False)))
     resp = no_encoder.post("/recommend/from-image", files={"image": ("a.jpg", b"x", "image/jpeg")})
     assert resp.status_code == 503
+
+
+def _upload(name: str = "a.jpg") -> dict:
+    return {"image": (name, b"jpeg bytes", "image/jpeg")}
+
+
+def test_other_requests_are_served_while_an_image_is_encoded():
+    started, release = threading.Event(), threading.Event()
+    released_in_time = []
+
+    def slow_encode(paths):
+        started.set()
+        released_in_time.append(release.wait(timeout=5))
+        return np.array([[0.0, 1.0]] * len(paths))
+
+    service = _service()
+    service.cold.encode = slow_encode
+
+    async def run():
+        transport = httpx.ASGITransport(app=create_app(service))
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as c:
+            upload = asyncio.create_task(c.post("/recommend/from-image", files=_upload()))
+            while not started.is_set():
+                await asyncio.sleep(0.01)
+            health = await c.get("/health")
+            release.set()
+            return health, await upload
+
+    health, uploaded = asyncio.run(run())
+    assert health.status_code == 200 and uploaded.status_code == 200
+    assert released_in_time == [True]
+
+
+def test_image_encoding_concurrency_is_capped():
+    lock = threading.Lock()
+    running = peak = 0
+
+    def encode(paths):
+        nonlocal running, peak
+        with lock:
+            running += 1
+            peak = max(peak, running)
+        time.sleep(0.03)
+        with lock:
+            running -= 1
+        return np.array([[0.0, 1.0]] * len(paths))
+
+    service = _service()
+    service.cold.encode = encode
+
+    async def run():
+        transport = httpx.ASGITransport(app=create_app(service, max_concurrent_images=2))
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as c:
+            return await asyncio.gather(*(c.post("/recommend/from-image", files=_upload()) for _ in range(6)))
+
+    assert [r.status_code for r in asyncio.run(run())] == [200] * 6
+    assert peak == 2

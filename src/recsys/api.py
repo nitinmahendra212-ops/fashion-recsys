@@ -15,17 +15,20 @@ files or as the int64 id used internally.
 
 from __future__ import annotations
 
+import asyncio
 import os
 from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from recsys.serving import RecommendationService, Result
 
 MAX_K = 100
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+MAX_CONCURRENT_IMAGES = 2
 
 
 class RecommendationResponse(BaseModel):
@@ -55,10 +58,16 @@ def _response(customer_id: int | None, result: Result) -> RecommendationResponse
     return RecommendationResponse(customer_id=customer_id, strategy=result.strategy, articles=result.items)
 
 
-def create_app(service: RecommendationService) -> FastAPI:
-    """Build the FastAPI app around a loaded service (tests pass a small in-memory one)."""
+def create_app(service: RecommendationService, max_concurrent_images: int = MAX_CONCURRENT_IMAGES) -> FastAPI:
+    """Build the FastAPI app around a loaded service (tests pass a small in-memory one).
+
+    Image encoding runs in worker threads so it does not block the event loop.
+    At most ``max_concurrent_images`` run at once, since torch already uses
+    several cores per image; further uploads wait without holding a thread.
+    """
     app = FastAPI(title="fashion-recsys", version="0.1.0")
     app.state.service = service
+    image_slots = asyncio.Semaphore(max_concurrent_images)
 
     @app.get("/health")
     def health() -> dict[str, Any]:
@@ -96,7 +105,10 @@ def create_app(service: RecommendationService) -> FastAPI:
             raise HTTPException(status_code=413, detail="image too large")
         suffix = Path(image.filename or "upload.jpg").suffix or ".jpg"
         try:
-            result = service.from_image_bytes(data, k=k, customer_id=cid, suffix=suffix)
+            async with image_slots:
+                result = await run_in_threadpool(
+                    service.from_image_bytes, data, k=k, customer_id=cid, suffix=suffix
+                )
         except (OSError, ValueError) as exc:
             raise HTTPException(status_code=400, detail=f"could not read image: {exc}") from exc
         return _response(cid, result)
