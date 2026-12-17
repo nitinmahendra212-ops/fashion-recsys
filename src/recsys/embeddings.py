@@ -13,8 +13,12 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from PIL import Image
 
 DEFAULT_CLIP_MODEL = "openai/clip-vit-base-patch32"
 
@@ -90,10 +94,25 @@ def embed_articles(
     return ArticleEmbeddings(np.asarray(ids, dtype=np.int64), vectors)
 
 
+def load_rgb(path: Path | str) -> Image.Image:
+    """Open an image as upright RGB.
+
+    Phones usually store photos sideways with an EXIF orientation tag, which
+    Pillow ignores by default. Catalogue images have no tag and are unaffected.
+    Raises ``ValueError`` for images over Pillow's decompression limit.
+    """
+    from PIL import Image, ImageOps
+
+    try:
+        with Image.open(path) as img:
+            return ImageOps.exif_transpose(img).convert("RGB")
+    except Image.DecompressionBombError as exc:
+        raise ValueError("image has too many pixels") from exc
+
+
 def clip_image_encoder(model_name: str = DEFAULT_CLIP_MODEL, device: str | None = None) -> ImageEncoder:
     """Image encoder from a Hugging Face CLIP checkpoint (needs torch and transformers)."""
     import torch
-    from PIL import Image
     from transformers import CLIPModel, CLIPProcessor
 
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
@@ -102,7 +121,7 @@ def clip_image_encoder(model_name: str = DEFAULT_CLIP_MODEL, device: str | None 
 
     @torch.inference_mode()
     def encode(paths: Sequence[Path]) -> np.ndarray:
-        images = [Image.open(p).convert("RGB") for p in paths]
+        images = [load_rgb(p) for p in paths]
         inputs = processor(images=images, return_tensors="pt").to(device)
         feats = model.get_image_features(**inputs)
         return feats.float().cpu().numpy()
