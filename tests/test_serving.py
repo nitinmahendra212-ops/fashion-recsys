@@ -5,6 +5,8 @@ import pytest
 from recsys.candidates.cooccurrence import CooccurrenceCandidates
 from recsys.candidates.repurchase import RepurchaseCandidates
 from recsys.candidates.trending import SegmentTrendingCandidates
+from recsys.coldstart import ImageColdStart
+from recsys.embeddings import ArticleEmbeddings
 from recsys.ranking.features import build_week, stack_weeks
 from recsys.ranking.ranker import LambdaRanker
 from recsys.serving import RecommendationService, save_artifacts, score_customers
@@ -97,3 +99,15 @@ def test_service_without_embeddings(sample, tmp_path):
         service.from_vector(np.zeros(4))
     assert not (tmp_path / "embeddings.npz").exists()
     assert pd.read_parquet(tmp_path / "recommendations.parquet")["rank"].tolist() == [1, 2]
+
+
+def test_from_vector_returns_image_matches_beyond_fifty():
+    ids = np.arange(1, 81)
+    angles = np.linspace(0.0, 1.0, len(ids))
+    emb = ArticleEmbeddings(ids, np.column_stack([np.cos(angles), np.sin(angles)]))
+    tx = pd.DataFrame({"t_dat": pd.Timestamp("2020-09-20"), "customer_id": 1, "article_id": ids})
+    articles = pd.DataFrame({"article_id": ids, "product_code": ids})
+    cold = ImageColdStart(emb, articles, popularity_weight=0.0).fit(tx)
+    service = RecommendationService(popular=list(range(1000, 1100)), cold=cold)
+    result = service.from_vector(np.array([1.0, 0.0]), k=70)
+    assert result.items == list(range(1, 71))

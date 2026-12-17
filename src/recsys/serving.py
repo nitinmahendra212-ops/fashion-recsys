@@ -77,7 +77,7 @@ class RecommendationService:
     def from_vector(self, vector: np.ndarray, k: int = 12, customer_id: int | None = None) -> Result:
         if self.cold is None:
             raise RuntimeError("cold start is not configured")
-        image_items = self.cold.from_vector(vector, k=50)["article_id"].astype(int).tolist()
+        image_items = self.cold.from_vector(vector, k=max(k, 50))["article_id"].astype(int).tolist()
         history = self.precomputed.get(int(customer_id), []) if customer_id is not None else []
         if not history:
             return Result(self._pad(image_items, k), "image")

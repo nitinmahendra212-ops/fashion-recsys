@@ -36,5 +36,6 @@
 
 ## Serving and write-up
 - [x] FastAPI endpoint: /recommend/{user_id} and /recommend/from-image
+- [x] Image uploads: encode off the event loop, honour EXIF rotation, reject oversized files
 - [x] Results table and plots in README
 - [x] Dockerfile and CI (GitHub Actions running tests)
