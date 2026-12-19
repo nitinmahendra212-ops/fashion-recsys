@@ -30,6 +30,10 @@ def test_train_ranker_sample(tmp_path):
     assert set(payload["ranker_vs"]) == {"candidate_order", "popularity_7d"}
     gain = payload["metrics"]["ranker"]["map@12"] - payload["metrics"]["popularity_7d"]["map@12"]
     assert payload["ranker_vs"]["popularity_7d"]["diff"] == pytest.approx(gain, abs=2e-5)
+    assert set(payload["diversity"]) == set(payload["metrics"])
+    caps = payload["product_cap"]
+    variety = [d["product_variety"] for d in (payload["diversity"]["ranker"], caps["2"]["diversity"], caps["1"]["diversity"])]
+    assert variety == sorted(variety) and variety[0] < variety[-1]
     assert (tmp_path / "fi.png").exists()
     assert json.loads((tmp_path / "fi.json").read_text())["features"]
 

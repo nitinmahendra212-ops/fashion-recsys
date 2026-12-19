@@ -112,6 +112,22 @@ def comparison_table(results: Results) -> str | None:
     return table(["Ranker vs", "MAP@12 difference", "95% CI"], rows) if rows else None
 
 
+def diversity_table(results: Results) -> str | None:
+    """MAP@12 next to list variety for each model and per-product cap; ``None`` without data."""
+    ranker = dig(results, "ranker")
+    runs = [
+        ("Popularity (last week)", dig(ranker, "metrics", "popularity_7d"), dig(ranker, "diversity", "popularity_7d")),
+        ("Ranker", dig(ranker, "metrics", "ranker"), dig(ranker, "diversity", "ranker")),
+    ]
+    for cap, run in sorted((dig(ranker, "product_cap") or {}).items(), key=lambda kv: int(kv[0]), reverse=True):
+        runs.append((f"Ranker, max {cap} per product", dig(run, "metrics"), dig(run, "diversity")))
+    if all(d is None for _, _, d in runs):
+        return None
+    columns = ("product_variety", "type_variety", "catalogue_coverage")
+    rows = [[label, dig(m, "map@12"), *(dig(d, c) for c in columns)] for label, m, d in runs]
+    return table(["Model", "MAP@12", "Product variety", "Type variety", "Catalogue coverage"], rows)
+
+
 def _avg(value: Any) -> str:
     return MISSING if value is None else f"{value:.1f}"
 
@@ -227,6 +243,9 @@ def results_markdown(results: Results, plots: Mapping[str, str] | None = None) -
         "between feature value and SHAP value):",
         feature_table(results),
     ]
+    diversity = diversity_table(results)
+    if diversity:
+        parts[2:2] = ["Variety of the top 12 (definitions under Usage, List variety):", diversity]
     comparison = comparison_table(results)
     if comparison:
         parts[2:2] = ["Ranker gain per customer, paired bootstrap over customers:", comparison]

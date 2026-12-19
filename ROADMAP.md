@@ -25,6 +25,7 @@
 - [x] LightGBM LambdaRank training pipeline
 - [x] Feature importance and SHAP analysis
 - [x] Hyperparameter search with Optuna
+- [x] List variety metrics and the MAP@12 cost of a per-product cap
 
 ## Sequential model
 - [x] SASRec-style transformer on user interaction sequences (PyTorch)

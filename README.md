@@ -117,6 +117,27 @@ print(res.diff, res.ci_low, res.ci_high, res.significant)
 
 `train_ranker.py` stores this under `ranker_vs` for the ranker against the candidate order and last-week popularity. The interval covers which customers happened to shop in the validation week, not week-to-week variation or training seeds.
 
+### List variety
+
+H&M gives every colour its own article id, so an accurate list can still be one t-shirt in six colours. `recsys.diversity` measures this on the recommendations alone and can cap the number of articles per product:
+
+```python
+from recsys.diversity import article_attribute, cap_per_product, list_diversity
+
+product_of = article_attribute(ds.articles, "product_code")
+type_of = article_attribute(ds.articles, "product_type_name")
+capped = cap_per_product(deep_recs, product_of, max_per_product=2, k=12)   # deep_recs: more than 12 per customer
+list_diversity(capped, product_of, type_of, catalogue=recent_article_ids)
+```
+
+| Metric | Meaning |
+|---|---|
+| `product_variety` | distinct products / list length, averaged over customers (1.0 = no product repeats) |
+| `type_variety` | the same for product types (dress, trousers, ...) |
+| `catalogue_coverage` | share of the articles sold in the last 4 weeks that at least one customer is shown |
+
+`train_ranker.py` stores these under `diversity`, and under `product_cap` the metrics with at most 1 or 2 articles per product, including the bootstrap interval for the MAP@12 change against the uncapped ranker. The API serves uncapped lists for now: whether the cap is worth its cost depends on the full-data numbers.
+
 ### Candidate sources
 
 ```python

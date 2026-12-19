@@ -15,7 +15,8 @@ sequences are refreshed for later weeks. Retraining per week would cost one
 full training run per week and is not needed to avoid leakage.
 
 Writes results/ranker.json (metrics vs the candidate order and the best
-baseline, config, timings, hardware) and the model to models/ranker.txt.
+baseline, list variety, effect of a per-product cap, config, timings,
+hardware) and the model to models/ranker.txt.
 """
 
 from __future__ import annotations
@@ -29,8 +30,10 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from recsys.baselines import top_items  # noqa: E402
+from recsys.baselines import Recommendations, top_items  # noqa: E402
+from recsys.candidates import recent_window  # noqa: E402
 from recsys.data import load_dataset  # noqa: E402
+from recsys.diversity import article_attribute, cap_per_product, list_diversity  # noqa: E402
 from recsys.evaluate import hardware_info, write_json  # noqa: E402
 from recsys.metrics import evaluate  # noqa: E402
 from recsys.pipeline import classic_sources  # noqa: E402
@@ -40,6 +43,9 @@ from recsys.ranking.ranker import LambdaRanker, candidate_order_scores, fill_wit
 from recsys.sequential import SASRecCandidates, SASRecConfig  # noqa: E402
 from recsys.significance import compare_to_references  # noqa: E402
 from recsys.synthetic import make_sample_dataset  # noqa: E402
+
+CAP_DEPTH = 60
+PRODUCT_CAPS = (1, 2)
 
 
 def load_params(path: str | None) -> dict[str, Any]:
@@ -109,8 +115,10 @@ def main(argv: list[str] | None = None) -> int:
     popular = top_items(history, n=12, days=7)
     truth = valid.truth
     users = list(truth)
+    # deep lists, so the per-product cap below has something to promote
+    deep = top_k(valid.frame, model.predict(valid.frame), k=CAP_DEPTH)
     recs = {
-        "ranker": model.recommend(valid.frame, users, popular),
+        "ranker": fill_with_popular(deep, users, popular),
         "candidate_order": fill_with_popular(top_k(valid.frame, candidate_order_scores(valid.frame)), users, popular),
         "popularity_7d": fill_with_popular({}, users, popular),
     }
@@ -121,6 +129,25 @@ def main(argv: list[str] | None = None) -> int:
     comparisons = compare_to_references(truth, recs["ranker"], {n: r for n, r in recs.items() if n != "ranker"})
     for name, c in comparisons.items():
         print(f"ranker vs {name}: map@12 {c['diff']:+.4f}  95% CI [{c['ci_low']:+.4f}, {c['ci_high']:+.4f}]")
+
+    product_of = article_attribute(ds.articles, "product_code")
+    type_of = article_attribute(ds.articles, "product_type_name")
+    on_sale = recent_window(history, days=28)[0]["article_id"].unique().tolist()
+
+    def diversity(r: Recommendations) -> dict[str, float]:
+        return {m: round(v, 5) for m, v in list_diversity(r, product_of, type_of, on_sale).items()}
+
+    caps: dict[str, Any] = {}
+    for cap in PRODUCT_CAPS:
+        capped = fill_with_popular(cap_per_product(deep, product_of, cap), users, popular)
+        caps[str(cap)] = {
+            "metrics": {m: round(v, 5) for m, v in evaluate(truth, capped).items()},
+            "diversity": diversity(capped),
+            "vs_ranker": compare_to_references(truth, capped, {"ranker": recs["ranker"]})["ranker"],
+        }
+        c = caps[str(cap)]
+        print(f"max {cap} per product: map@12 {c['vs_ranker']['diff']:+.4f} vs ranker, "
+              f"product variety {c['diversity']['product_variety']:.3f}")
 
     importance = feature_importance(model.booster).merge(
         shap_importance(model.booster, valid.frame.reindex(columns=model.features), max_rows=50_000), on="feature"
@@ -153,6 +180,8 @@ def main(argv: list[str] | None = None) -> int:
         },
         "metrics": {k: {m: round(v, 5) for m, v in r.items()} for k, r in results.items()},
         "ranker_vs": comparisons,
+        "diversity": {name: diversity(r) for name, r in recs.items()},
+        "product_cap": caps,
         "seconds": {**timings, "total": round(time.perf_counter() - start, 1)},
         "hardware": hardware_info(),
     }

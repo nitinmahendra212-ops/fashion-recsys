@@ -12,6 +12,7 @@ from recsys.report import (
     coldstart_table,
     comparison_table,
     dig,
+    diversity_table,
     load_results,
     main_table,
     make_plots,
@@ -168,3 +169,25 @@ def test_comparison_table_only_with_data():
     assert "| Popularity (last week) | +0.0100 | [+0.0080, +0.0120] |" in comparison_table(results)
     text = results_markdown(results)
     assert text.index("| Model |") < text.index("paired bootstrap") < text.index("Candidate recall")
+
+
+def test_diversity_table_orders_caps_and_needs_data():
+    assert diversity_table({"ranker": {"metrics": {"ranker": {"map@12": 0.03}}}}) is None
+
+    def run(m, v):
+        return {"metrics": {"map@12": m}, "diversity": {"product_variety": v, "type_variety": 0.5, "catalogue_coverage": 0.1}}
+
+    ranker = run(0.03, 0.8)
+    results = {
+        "ranker": {
+            "metrics": {"ranker": ranker["metrics"]},
+            "diversity": {"ranker": ranker["diversity"]},
+            "product_cap": {"1": run(0.028, 1.0), "2": run(0.029, 0.9)},
+        }
+    }
+    lines = diversity_table(results).splitlines()
+    assert lines[2].startswith("| Popularity (last week) | – |")
+    assert lines[3] == "| Ranker | 0.0300 | 0.8000 | 0.5000 | 0.1000 |"
+    assert lines[4].startswith("| Ranker, max 2 per product | 0.0290 | 0.9000")
+    assert lines[5].startswith("| Ranker, max 1 per product | 0.0280 | 1.0000")
+    assert "Variety of the top 12" in results_markdown(results)
