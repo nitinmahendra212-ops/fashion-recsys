@@ -152,13 +152,22 @@ def build_features(
     articles: pd.DataFrame,
     customers: pd.DataFrame,
     end: pd.Timestamp,
+    items: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
-    """Join user, item and user-item features onto the merged candidate table."""
+    """Join user, item and user-item features onto the merged candidate table.
+
+    Item features need the whole ``history``; pass ``items`` (the output of
+    :func:`item_features` for the same arguments) to reuse them when scoring
+    customers in batches. User and user-item features only read the purchases of
+    the customers in ``merged``.
+    """
     frame = merged.reset_index(drop=True)
-    users = user_features(history, customers, end)
-    items = item_features(history, articles, customers, end)
+    if items is None:
+        items = item_features(history, articles, customers, end)
+    own = history[history["customer_id"].isin(frame["customer_id"].unique())]
+    users = user_features(own, customers, end)
     frame = frame.join(users, on="customer_id").join(items, on="article_id")
-    frame = pd.concat([frame, user_item_features(history, frame, articles, end)], axis=1)
+    frame = pd.concat([frame, user_item_features(own, frame, articles, end)], axis=1)
     frame["ui_price_ratio"] = (frame["i_mean_price"] / frame["u_mean_price"]).astype("float32")
     frame["ui_age_gap"] = (frame["u_age"] - frame["i_buyer_age"]).abs().astype("float32")
     return frame

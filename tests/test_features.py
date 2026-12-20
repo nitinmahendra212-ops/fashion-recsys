@@ -7,6 +7,7 @@ from recsys.candidates.repurchase import RepurchaseCandidates
 from recsys.candidates.trending import SegmentTrendingCandidates
 from recsys.ranking.features import (
     add_labels,
+    build_features,
     build_week,
     feature_columns,
     item_features,
@@ -75,6 +76,21 @@ def test_user_item_features(tiny):
     assert ui.loc[6, "ui_group_share"] == pytest.approx(2 / 3)
     assert ui.loc[6, "ui_colour_share"] == 0.0
     assert ui.loc[7, "ui_group_share"] == pytest.approx(0.5)
+
+
+def test_build_features_matches_full_history(tiny):
+    tx, articles, customers, end = tiny
+    # customer 3 has no purchases, customer 1 is left out of the batch
+    pairs = pd.DataFrame({"customer_id": [2, 2, 3], "article_id": [10, 12, 11]})
+    frame = build_features(pairs, tx, articles, customers, end)
+    users = user_features(tx, customers, end).reindex([2, 2, 3]).reset_index(drop=True)
+    pd.testing.assert_frame_equal(frame[users.columns], users)
+    ui = user_item_features(tx, pairs, articles, end)
+    pd.testing.assert_frame_equal(frame[ui.columns], ui)
+    # item counts still cover every buyer, not just the customers in the batch
+    assert frame.loc[0, "i_n_total"] == 2
+    reused = build_features(pairs, tx, articles, customers, end, items=item_features(tx, articles, customers, end))
+    pd.testing.assert_frame_equal(reused, frame)
 
 
 def test_add_labels(tiny):
