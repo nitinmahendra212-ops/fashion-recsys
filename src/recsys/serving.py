@@ -34,7 +34,7 @@ from recsys.blend import blend, interaction_counts
 from recsys.candidates.merge import merge_candidates
 from recsys.coldstart import ImageColdStart
 from recsys.embeddings import ArticleEmbeddings, ImageEncoder
-from recsys.ranking.features import CandidateSource, build_features
+from recsys.ranking.features import CandidateSource, build_features, item_features
 from recsys.ranking.ranker import LambdaRanker, top_k
 
 
@@ -131,12 +131,14 @@ def score_customers(
 ) -> dict[int, list[int]]:
     """Rank candidates for ``customer_ids`` as of the day after the last transaction.
 
-    Sources are fit once on ``transactions``; candidates and features are built
-    in batches of customers to bound memory.
+    Sources are fit and item features computed once on ``transactions``;
+    candidates and the remaining features are built in batches of customers to
+    bound memory.
     """
     end = transactions["t_dat"].max().normalize() + pd.Timedelta(days=1)
     for src in sources:
         src.fit(transactions)
+    items = item_features(transactions, articles, customers, end)
     users = [int(c) for c in customer_ids]
     out: dict[int, list[int]] = {}
     for i in range(0, len(users), batch_size):
@@ -144,7 +146,7 @@ def score_customers(
         merged = merge_candidates(src.generate(batch, n=per_source) for src in sources)
         if merged.empty:
             continue
-        frame = build_features(merged, transactions, articles, customers, end)
+        frame = build_features(merged, transactions, articles, customers, end, items=items)
         out.update(top_k(frame, ranker.predict(frame), k))
     return out
 

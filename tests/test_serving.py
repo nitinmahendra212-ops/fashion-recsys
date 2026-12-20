@@ -7,7 +7,7 @@ from recsys.candidates.repurchase import RepurchaseCandidates
 from recsys.candidates.trending import SegmentTrendingCandidates
 from recsys.coldstart import ImageColdStart
 from recsys.embeddings import ArticleEmbeddings
-from recsys.ranking.features import build_week, stack_weeks
+from recsys.ranking.features import build_week, item_features, stack_weeks
 from recsys.ranking.ranker import LambdaRanker
 from recsys.serving import RecommendationService, save_artifacts, score_customers
 from recsys.synthetic import make_image_embeddings
@@ -48,6 +48,24 @@ def test_score_customers_batches(sample, ranker, artifacts):
         per_source=20, batch_size=1000,
     )
     assert single == {c: recs[c] for c in customers}
+
+
+def test_score_customers_computes_item_features_once(sample, ranker, monkeypatch):
+    calls = []
+
+    def counted(*args):
+        calls.append(1)
+        return item_features(*args)
+
+    # patched in both modules: a per-batch call would go through recsys.ranking.features
+    monkeypatch.setattr("recsys.serving.item_features", counted)
+    monkeypatch.setattr("recsys.ranking.features.item_features", counted)
+    customers = sorted(sample.transactions["customer_id"].unique().tolist())[:30]
+    score_customers(
+        sample.transactions, sample.articles, sample.customers, _sources(sample), ranker, customers,
+        per_source=20, batch_size=10,
+    )
+    assert len(calls) == 1
 
 
 def test_load_roundtrip(artifacts):
