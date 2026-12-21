@@ -1,0 +1,341 @@
+{
+  "experiment": "feature_importance",
+  "features": [
+    {
+      "feature": "ui_days_since_bought",
+      "gain": 0.1151227494825344,
+      "splits": 119,
+      "mean_abs_shap": 0.04408238330978602,
+      "direction": -0.3861778818415593
+    },
+    {
+      "feature": "repurchase_score",
+      "gain": 0.11491378902299121,
+      "splits": 87,
+      "mean_abs_shap": 0.03917543740699276,
+      "direction": 0.9524882997468694
+    },
+    {
+      "feature": "ui_n_bought",
+      "gain": 0.07703387271764112,
+      "splits": 52,
+      "mean_abs_shap": 0.049024650323045205,
+      "direction": 0.9104913024889513
+    },
+    {
+      "feature": "u_days_since_last",
+      "gain": 0.0649652140378357,
+      "splits": 155,
+      "mean_abs_shap": 0.21680350855021924,
+      "direction": 0.5552989464049688
+    },
+    {
+      "feature": "i_n_7d",
+      "gain": 0.06142526877975213,
+      "splits": 111,
+      "mean_abs_shap": 0.19646447260716202,
+      "direction": 0.5939797747187572
+    },
+    {
+      "feature": "trending_rank",
+      "gain": 0.041022236364588086,
+      "splits": 62,
+      "mean_abs_shap": 0.013586668795604908,
+      "direction": -0.4238879944295791
+    },
+    {
+      "feature": "cooc_rank",
+      "gain": 0.03908150480379189,
+      "splits": 75,
+      "mean_abs_shap": 0.04186886562241975,
+      "direction": -0.8378687201455588
+    },
+    {
+      "feature": "i_trend",
+      "gain": 0.0387263620330066,
+      "splits": 164,
+      "mean_abs_shap": 0.14590041072977628,
+      "direction": 0.640931885131588
+    },
+    {
+      "feature": "best_rank",
+      "gain": 0.034965493801950985,
+      "splits": 95,
+      "mean_abs_shap": 0.07381408361135045,
+      "direction": -0.8658313446781467
+    },
+    {
+      "feature": "u_n_tx_7d",
+      "gain": 0.03099981921305234,
+      "splits": 78,
+      "mean_abs_shap": 0.12052977200605261,
+      "direction": -0.6090799791992927
+    },
+    {
+      "feature": "cooc_score",
+      "gain": 0.029822933822563177,
+      "splits": 109,
+      "mean_abs_shap": 0.06447724834904216,
+      "direction": 0.5694863297976472
+    },
+    {
+      "feature": "i_n_28d",
+      "gain": 0.027652620203339803,
+      "splits": 70,
+      "mean_abs_shap": 0.07515411221334939,
+      "direction": 0.4299876170393559
+    },
+    {
+      "feature": "n_sources",
+      "gain": 0.02569224219745505,
+      "splits": 45,
+      "mean_abs_shap": 0.03668198049486132,
+      "direction": 0.9125525214486078
+    },
+    {
+      "feature": "u_n_tx_28d",
+      "gain": 0.02282308280155752,
+      "splits": 60,
+      "mean_abs_shap": 0.025864440349103693,
+      "direction": -0.5091823122161053
+    },
+    {
+      "feature": "i_buyers_28d",
+      "gain": 0.021030316524106463,
+      "splits": 53,
+      "mean_abs_shap": 0.049705637205153655,
+      "direction": 0.44602134879401767
+    },
+    {
+      "feature": "ui_price_ratio",
+      "gain": 0.019765597183834745,
+      "splits": 142,
+      "mean_abs_shap": 0.07989996190825431,
+      "direction": 0.4852992353553593
+    },
+    {
+      "feature": "i_days_since_first",
+      "gain": 0.019129188719482135,
+      "splits": 125,
+      "mean_abs_shap": 0.04369897224774387,
+      "direction": -0.6028065155941758
+    },
+    {
+      "feature": "i_repurchase_rate",
+      "gain": 0.01851749963408281,
+      "splits": 143,
+      "mean_abs_shap": 0.016533789883602795,
+      "direction": 0.28849968421812494
+    },
+    {
+      "feature": "ui_type_share",
+      "gain": 0.018442972239999817,
+      "splits": 96,
+      "mean_abs_shap": 0.0637556403816992,
+      "direction": 0.7381980637779063
+    },
+    {
+      "feature": "i_buyers_7d",
+      "gain": 0.016765461450472037,
+      "splits": 71,
+      "mean_abs_shap": 0.0899021647653127,
+      "direction": 0.6246001375969665
+    },
+    {
+      "feature": "repurchase_rank",
+      "gain": 0.012932676290748648,
+      "splits": 22,
+      "mean_abs_shap": 0.005493809922794704,
+      "direction": -0.8149584084683222
+    },
+    {
+      "feature": "i_price_7d_ratio",
+      "gain": 0.010845319476440041,
+      "splits": 91,
+      "mean_abs_shap": 0.04709964674259183,
+      "direction": 0.0804048343345647
+    },
+    {
+      "feature": "trending_score",
+      "gain": 0.010839781989373987,
+      "splits": 115,
+      "mean_abs_shap": 0.011010552057347295,
+      "direction": 0.11698079567426752
+    },
+    {
+      "feature": "ui_group_share",
+      "gain": 0.010372778338468985,
+      "splits": 76,
+      "mean_abs_shap": 0.0433752591144614,
+      "direction": 0.7781834570564656
+    },
+    {
+      "feature": "i_mean_price",
+      "gain": 0.010194320501585863,
+      "splits": 94,
+      "mean_abs_shap": 0.013118873497286384,
+      "direction": 0.6604978259518605
+    },
+    {
+      "feature": "u_n_items",
+      "gain": 0.0088146565048155,
+      "splits": 79,
+      "mean_abs_shap": 0.005835177933957099,
+      "direction": 0.17294286275688447
+    },
+    {
+      "feature": "ui_colour_share",
+      "gain": 0.008713202478353825,
+      "splits": 77,
+      "mean_abs_shap": 0.033547942273411374,
+      "direction": 0.8815517696132186
+    },
+    {
+      "feature": "i_n_total",
+      "gain": 0.008105128037233456,
+      "splits": 62,
+      "mean_abs_shap": 0.009353229257032704,
+      "direction": 0.2837697412804106
+    },
+    {
+      "feature": "ui_age_gap",
+      "gain": 0.007391200905131833,
+      "splits": 86,
+      "mean_abs_shap": 0.028903924350751658,
+      "direction": -0.9021682361098489
+    },
+    {
+      "feature": "u_online_share",
+      "gain": 0.007357134654463415,
+      "splits": 71,
+      "mean_abs_shap": 0.01749637681608241,
+      "direction": -0.6647034463473562
+    },
+    {
+      "feature": "u_mean_price",
+      "gain": 0.007303502271996909,
+      "splits": 63,
+      "mean_abs_shap": 0.015681683647391705,
+      "direction": -0.5642282830486764
+    },
+    {
+      "feature": "attr_score",
+      "gain": 0.006607660336377808,
+      "splits": 32,
+      "mean_abs_shap": 0.004935168700068851,
+      "direction": 0.4267678910535879
+    },
+    {
+      "feature": "u_days_since_first",
+      "gain": 0.006271523912741967,
+      "splits": 57,
+      "mean_abs_shap": 0.009101542758268584,
+      "direction": 0.4384432812875293
+    },
+    {
+      "feature": "i_buyer_age",
+      "gain": 0.006171903969145559,
+      "splits": 71,
+      "mean_abs_shap": 0.005235094199427457,
+      "direction": -0.1501147857151237
+    },
+    {
+      "feature": "i_n_buyers",
+      "gain": 0.00542481876172607,
+      "splits": 40,
+      "mean_abs_shap": 0.010041626710140273,
+      "direction": -0.2810156832196904
+    },
+    {
+      "feature": "u_age",
+      "gain": 0.005338230566768781,
+      "splits": 57,
+      "mean_abs_shap": 0.011503737453235142,
+      "direction": 0.41392728668700374
+    },
+    {
+      "feature": "i_days_since_last",
+      "gain": 0.005299268314387347,
+      "splits": 7,
+      "mean_abs_shap": 0.03910098070504379,
+      "direction": -0.6727091007522937
+    },
+    {
+      "feature": "u_max_price",
+      "gain": 0.00406166662942477,
+      "splits": 48,
+      "mean_abs_shap": 0.005777215200648599,
+      "direction": -0.2637442904835683
+    },
+    {
+      "feature": "i_product_type",
+      "gain": 0.0038198618967135466,
+      "splits": 37,
+      "mean_abs_shap": 0.00447401715644278,
+      "direction": 0.12310732784382258
+    },
+    {
+      "feature": "i_garment_group",
+      "gain": 0.0033274283588112154,
+      "splits": 27,
+      "mean_abs_shap": 0.0064939111995293885,
+      "direction": 0.6104919631304825
+    },
+    {
+      "feature": "u_repeat_share",
+      "gain": 0.0025317615018622813,
+      "splits": 31,
+      "mean_abs_shap": 0.0038725795806584715,
+      "direction": -0.16671174295148694
+    },
+    {
+      "feature": "i_product_group",
+      "gain": 0.0023926542088888976,
+      "splits": 18,
+      "mean_abs_shap": 0.00502483125744933,
+      "direction": 0.3980781763506536
+    },
+    {
+      "feature": "u_n_tx",
+      "gain": 0.00234954112053082,
+      "splits": 32,
+      "mean_abs_shap": 0.0020196547730373477,
+      "direction": -0.017371339629485758
+    },
+    {
+      "feature": "i_index_group",
+      "gain": 0.002093631267079824,
+      "splits": 20,
+      "mean_abs_shap": 0.0077185699584989085,
+      "direction": 0.4112216049709348
+    },
+    {
+      "feature": "i_colour_group",
+      "gain": 0.0020101206235761497,
+      "splits": 22,
+      "mean_abs_shap": 0.0034664761694629654,
+      "direction": -0.40781017305754164
+    },
+    {
+      "feature": "attr_rank",
+      "gain": 0.00124060671753425,
+      "splits": 13,
+      "mean_abs_shap": 0.0033595092732749843,
+      "direction": 0.4730290277623236
+    },
+    {
+      "feature": "u_active",
+      "gain": 0.00029139533178024126,
+      "splits": 4,
+      "mean_abs_shap": 0.0003554303647611752,
+      "direction": -0.08269873051578043
+    },
+    {
+      "feature": "u_fn",
+      "gain": 0.0,
+      "splits": 0,
+      "mean_abs_shap": 0.0,
+      "direction": 0.0
+    }
+  ]
+}

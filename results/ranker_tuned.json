@@ -1,0 +1,173 @@
+{
+  "experiment": "ranker",
+  "dataset": "hm-personalized-fashion",
+  "dataset_size": {
+    "transactions": 31788324,
+    "articles": 105542,
+    "customers": 1371980
+  },
+  "valid_start": "2020-09-16",
+  "valid_end": "2020-09-22",
+  "valid_users": 68984,
+  "train_rows": 8399577,
+  "valid_rows": 3725345,
+  "config": {
+    "train_weeks": 3,
+    "per_source": 30,
+    "history_days": 180,
+    "max_train_users": 150000,
+    "sources": [
+      "repurchase",
+      "cooc",
+      "trending",
+      "attr"
+    ],
+    "params": {
+      "objective": "lambdarank",
+      "metric": "map",
+      "eval_at": [
+        12
+      ],
+      "learning_rate": 0.056013737787815376,
+      "num_leaves": 25,
+      "min_data_in_leaf": 308,
+      "feature_fraction": 0.6906102337237062,
+      "bagging_fraction": 0.7548206623001025,
+      "bagging_freq": 1,
+      "lambda_l2": 0.0013690826707548264,
+      "lambdarank_truncation_level": 60,
+      "verbosity": -1,
+      "seed": 0
+    },
+    "best_iteration": 136,
+    "n_features": 48
+  },
+  "metrics": {
+    "ranker": {
+      "map@12": 0.03162,
+      "recall@12": 0.0666,
+      "ndcg@12": 0.04636,
+      "users": 68984.0,
+      "coverage": 1.0
+    },
+    "candidate_order": {
+      "map@12": 0.0209,
+      "recall@12": 0.05593,
+      "ndcg@12": 0.03431,
+      "users": 68984.0,
+      "coverage": 1.0
+    },
+    "popularity_7d": {
+      "map@12": 0.00875,
+      "recall@12": 0.0255,
+      "ndcg@12": 0.01576,
+      "users": 68984.0,
+      "coverage": 1.0
+    }
+  },
+  "ranker_vs": {
+    "candidate_order": {
+      "mean_a": 0.03161897779687755,
+      "mean_b": 0.020903037385156385,
+      "diff": 0.01071594041172116,
+      "ci_low": 0.009974545931083833,
+      "ci_high": 0.011442149434486697,
+      "users": 68984,
+      "significant": true
+    },
+    "popularity_7d": {
+      "mean_a": 0.03161897779687755,
+      "mean_b": 0.008747681312782597,
+      "diff": 0.022871296484094954,
+      "ci_low": 0.02180851784324842,
+      "ci_high": 0.023952256443362,
+      "users": 68984,
+      "significant": true
+    }
+  },
+  "diversity": {
+    "ranker": {
+      "product_variety": 0.88693,
+      "type_variety": 0.46779,
+      "catalogue_coverage": 0.44224,
+      "distinct_articles": 12829.0
+    },
+    "candidate_order": {
+      "product_variety": 0.85051,
+      "type_variety": 0.49031,
+      "catalogue_coverage": 0.72054,
+      "distinct_articles": 20902.0
+    },
+    "popularity_7d": {
+      "product_variety": 0.91667,
+      "type_variety": 0.5,
+      "catalogue_coverage": 0.00041,
+      "distinct_articles": 12.0
+    }
+  },
+  "product_cap": {
+    "1": {
+      "metrics": {
+        "map@12": 0.02899,
+        "recall@12": 0.05831,
+        "ndcg@12": 0.04226,
+        "users": 68984.0,
+        "coverage": 1.0
+      },
+      "diversity": {
+        "product_variety": 1.0,
+        "type_variety": 0.50881,
+        "catalogue_coverage": 0.43252,
+        "distinct_articles": 12547.0
+      },
+      "vs_ranker": {
+        "mean_a": 0.028993471337882958,
+        "mean_b": 0.03161897779687755,
+        "diff": -0.0026255064589945903,
+        "ci_low": -0.0028760061574857527,
+        "ci_high": -0.0023890063544041557,
+        "users": 68984,
+        "significant": true
+      }
+    },
+    "2": {
+      "metrics": {
+        "map@12": 0.03092,
+        "recall@12": 0.06402,
+        "ndcg@12": 0.04518,
+        "users": 68984.0,
+        "coverage": 1.0
+      },
+      "diversity": {
+        "product_variety": 0.91621,
+        "type_variety": 0.47846,
+        "catalogue_coverage": 0.43952,
+        "distinct_articles": 12750.0
+      },
+      "vs_ranker": {
+        "mean_a": 0.030915629965110093,
+        "mean_b": 0.03161897779687755,
+        "diff": -0.0007033478317674559,
+        "ci_low": -0.000808088713067541,
+        "ci_high": -0.0005988742927364664,
+        "users": 68984,
+        "significant": true
+      }
+    }
+  },
+  "seconds": {
+    "load": 9.7,
+    "week_3": 79.9,
+    "week_2": 83.6,
+    "week_1": 110.9,
+    "week_0": 109.7,
+    "train": 100.6,
+    "total": 575.7
+  },
+  "hardware": {
+    "platform": "Windows-10-10.0.22635-SP0",
+    "python": "3.11.5",
+    "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+    "cpu_count": 8
+  }
+}
