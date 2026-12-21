@@ -46,7 +46,22 @@ Offline, every script writes a summary JSON to `results/`; `scripts/make_report.
 
 ## Evaluation
 
-Time-based split: train on earlier weeks, evaluate on the final week. Metrics: MAP@12, Recall@12, NDCG@12.
+The Kaggle test set is the week after the data ends, so offline evaluation copies that setup with `recsys.split.time_split`:
+
+- **Validation week**: the last 7 calendar days of `transactions_train.csv` (2020-09-16 to 2020-09-22). Everything before is training history; nothing from the validation week leaks into candidates or features.
+- **Ranker training weeks**: `shift_weeks=1, 2, 3` move the same 7-day window back one week at a time (`--train-weeks` in `train_ranker.py`). Each week gets candidates and features built only from the history before it, then labels from the week itself. Groups are (week, customer), so a customer active in several weeks gives several queries.
+- **History window**: `train_days` / `--history-days` caps how far back candidates and features look (180 days by default for the ranker; the baselines use the full history unless `--train-days` is set). Old transactions mostly add noise and memory for fashion, where assortments turn over every season.
+- **Ground truth**: distinct articles a customer bought in the target week. Customers with no purchase that week are not scored, as in the competition.
+
+Metrics, all at k=12 and averaged over customers with a purchase in the target week:
+
+| Metric | Definition | Why it is here |
+|---|---|---|
+| MAP@12 | AP normalised by `min(len(truth), 12)`, Kaggle definition | the competition metric; rewards getting hits near the top |
+| Recall@12 | share of the customer's purchases found in the list | easier to read; also used per candidate source |
+| NDCG@12 | binary relevance, log2 discount | position-aware check that does not depend on Kaggle's normalisation |
+
+Duplicate predictions count once, and a customer with no predictions scores 0, so coverage gaps show up in the metric instead of being skipped. `recsys.significance` adds paired bootstrap intervals when comparing two models on the same customers.
 
 ## Project layout
 
