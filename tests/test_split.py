@@ -26,6 +26,37 @@ def test_invalid_val_days(sample):
         time_split(sample.transactions, val_days=0)
 
 
+@pytest.mark.parametrize(
+    "kwargs",
+    [{"shift_weeks": -1}, {"train_days": 0}, {"train_days": -7}],
+)
+def test_invalid_window_arguments(sample, kwargs):
+    with pytest.raises(ValueError):
+        time_split(sample.transactions, **kwargs)
+
+
+def test_empty_transactions_raise(sample):
+    with pytest.raises(ValueError, match="empty"):
+        time_split(sample.transactions.iloc[:0])
+
+
+def test_time_of_day_on_last_day_is_validation():
+    tx = pd.DataFrame(
+        {
+            "t_dat": pd.to_datetime(
+                ["2020-09-01 10:00", "2020-09-20 09:30", "2020-09-22 00:00", "2020-09-22 18:45"]
+            ),
+            "customer_id": [1, 2, 3, 4],
+            "article_id": [10, 11, 12, 13],
+        }
+    )
+    s = time_split(tx)
+    assert s.valid_end == pd.Timestamp("2020-09-22")
+    assert sorted(s.valid["customer_id"]) == [2, 3, 4]
+    assert s.train["customer_id"].tolist() == [1]
+    assert len(s.train) + len(s.valid) == len(tx)
+
+
 def test_ground_truth_dedups_and_keeps_order():
     valid = pd.DataFrame({"customer_id": [1, 1, 2, 1], "article_id": [10, 11, 10, 10]})
     assert ground_truth(valid) == {1: [10, 11], 2: [10]}

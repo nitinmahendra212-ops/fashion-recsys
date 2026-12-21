@@ -35,16 +35,25 @@ def time_split(
     """Split by date: ``valid`` is the last ``val_days`` days (after shifting).
 
     ``train_days`` limits the training window to the most recent days before
-    the validation period; ``None`` keeps the full history.
+    the validation period; ``None`` keeps the full history. Days are whole
+    calendar days, so timestamps with a time of day on ``valid_end`` still
+    count as validation.
     """
     if val_days <= 0:
         raise ValueError("val_days must be positive")
+    if shift_weeks < 0:
+        raise ValueError("shift_weeks must be non-negative")
+    if train_days is not None and train_days <= 0:
+        raise ValueError("train_days must be positive or None")
+    if transactions.empty:
+        raise ValueError("cannot split an empty transactions frame")
+
     last = transactions["t_dat"].max().normalize()
     valid_end = last - pd.Timedelta(weeks=shift_weeks)
     valid_start = valid_end - pd.Timedelta(days=val_days - 1)
 
     t = transactions["t_dat"]
-    valid = transactions[(t >= valid_start) & (t <= valid_end)]
+    valid = transactions[(t >= valid_start) & (t < valid_end + pd.Timedelta(days=1))]
     train_mask = t < valid_start
     if train_days is not None:
         train_mask &= t >= valid_start - pd.Timedelta(days=train_days)
