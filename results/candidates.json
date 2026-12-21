@@ -1,0 +1,65 @@
+{
+  "experiment": "candidates",
+  "dataset": "hm-personalized-fashion",
+  "dataset_size": {
+    "transactions": 31788324,
+    "articles": 105542
+  },
+  "valid_start": "2020-09-16",
+  "valid_end": "2020-09-22",
+  "config": {
+    "per_source": 50,
+    "sources": [
+      "repurchase",
+      "cooc",
+      "trending",
+      "attr"
+    ]
+  },
+  "users": 68984,
+  "sources": {
+    "repurchase": {
+      "recall": 0.0327,
+      "users_covered": 0.4508,
+      "avg_candidates": 5.0
+    },
+    "cooc": {
+      "recall": 0.0468,
+      "users_covered": 0.4502,
+      "avg_candidates": 41.8
+    },
+    "trending": {
+      "recall": 0.0852,
+      "users_covered": 1.0,
+      "avg_candidates": 50.0
+    },
+    "attr": {
+      "recall": 0.0244,
+      "users_covered": 0.4508,
+      "avg_candidates": 42.1
+    }
+  },
+  "union_recall": 0.1462,
+  "union_recall_at": {
+    "12": 0.0565,
+    "50": 0.1172,
+    "100": 0.1374,
+    "200": 0.1462
+  },
+  "avg_candidates_per_user": 84.1,
+  "share_multi_source": 0.0644,
+  "positive_rate": 0.00468,
+  "source_seconds": {
+    "repurchase": 1.4,
+    "cooc": 13.4,
+    "trending": 11.8,
+    "attr": 33.1
+  },
+  "total_seconds": 104.2,
+  "hardware": {
+    "platform": "Windows-10-10.0.22635-SP0",
+    "python": "3.11.5",
+    "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+    "cpu_count": 8
+  }
+}
