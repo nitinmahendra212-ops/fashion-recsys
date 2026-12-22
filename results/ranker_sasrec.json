@@ -1,0 +1,176 @@
+{
+  "experiment": "ranker",
+  "dataset": "hm-personalized-fashion",
+  "dataset_size": {
+    "transactions": 31788324,
+    "articles": 105542,
+    "customers": 1371980
+  },
+  "valid_start": "2020-09-16",
+  "valid_end": "2020-09-22",
+  "valid_users": 68984,
+  "train_rows": 13206281,
+  "valid_rows": 5921566,
+  "config": {
+    "train_weeks": 3,
+    "per_source": 30,
+    "history_days": 180,
+    "max_train_users": 150000,
+    "sources": [
+      "repurchase",
+      "cooc",
+      "trending",
+      "attr",
+      "image",
+      "sasrec"
+    ],
+    "params": {
+      "objective": "lambdarank",
+      "metric": "map",
+      "eval_at": [
+        12
+      ],
+      "learning_rate": 0.05,
+      "num_leaves": 63,
+      "min_data_in_leaf": 50,
+      "feature_fraction": 0.8,
+      "bagging_fraction": 0.8,
+      "bagging_freq": 1,
+      "lambda_l2": 1.0,
+      "lambdarank_truncation_level": 20,
+      "verbosity": -1,
+      "seed": 0
+    },
+    "best_iteration": 205,
+    "n_features": 52
+  },
+  "metrics": {
+    "ranker": {
+      "map@12": 0.03313,
+      "recall@12": 0.06946,
+      "ndcg@12": 0.04853,
+      "users": 68984.0,
+      "coverage": 1.0
+    },
+    "candidate_order": {
+      "map@12": 0.02037,
+      "recall@12": 0.05106,
+      "ndcg@12": 0.03241,
+      "users": 68984.0,
+      "coverage": 1.0
+    },
+    "popularity_7d": {
+      "map@12": 0.00875,
+      "recall@12": 0.0255,
+      "ndcg@12": 0.01576,
+      "users": 68984.0,
+      "coverage": 1.0
+    }
+  },
+  "ranker_vs": {
+    "candidate_order": {
+      "mean_a": 0.03312508223564709,
+      "mean_b": 0.02036968580681545,
+      "diff": 0.012755396428831643,
+      "ci_low": 0.011994472091892847,
+      "ci_high": 0.013437399104519635,
+      "users": 68984,
+      "significant": true
+    },
+    "popularity_7d": {
+      "mean_a": 0.03312508223564709,
+      "mean_b": 0.008747681312782595,
+      "diff": 0.024377400922864497,
+      "ci_low": 0.023326195505623065,
+      "ci_high": 0.025384815714864475,
+      "users": 68984,
+      "significant": true
+    }
+  },
+  "diversity": {
+    "ranker": {
+      "product_variety": 0.87428,
+      "type_variety": 0.4678,
+      "catalogue_coverage": 0.43087,
+      "distinct_articles": 12499.0
+    },
+    "candidate_order": {
+      "product_variety": 0.85699,
+      "type_variety": 0.47039,
+      "catalogue_coverage": 0.79358,
+      "distinct_articles": 23021.0
+    },
+    "popularity_7d": {
+      "product_variety": 0.91667,
+      "type_variety": 0.5,
+      "catalogue_coverage": 0.00041,
+      "distinct_articles": 12.0
+    }
+  },
+  "product_cap": {
+    "1": {
+      "metrics": {
+        "map@12": 0.03028,
+        "recall@12": 0.06062,
+        "ndcg@12": 0.04407,
+        "users": 68984.0,
+        "coverage": 1.0
+      },
+      "diversity": {
+        "product_variety": 1.0,
+        "type_variety": 0.5091,
+        "catalogue_coverage": 0.42339,
+        "distinct_articles": 12282.0
+      },
+      "vs_ranker": {
+        "mean_a": 0.030279862571559634,
+        "mean_b": 0.03312508223564709,
+        "diff": -0.0028452196640874595,
+        "ci_low": -0.0030826029986380107,
+        "ci_high": -0.002602260802396825,
+        "users": 68984,
+        "significant": true
+      }
+    },
+    "2": {
+      "metrics": {
+        "map@12": 0.03238,
+        "recall@12": 0.06671,
+        "ndcg@12": 0.04728,
+        "users": 68984.0,
+        "coverage": 1.0
+      },
+      "diversity": {
+        "product_variety": 0.90585,
+        "type_variety": 0.47916,
+        "catalogue_coverage": 0.42932,
+        "distinct_articles": 12454.0
+      },
+      "vs_ranker": {
+        "mean_a": 0.0323842962039418,
+        "mean_b": 0.03312508223564709,
+        "diff": -0.0007407860317052935,
+        "ci_low": -0.0008516361705245085,
+        "ci_high": -0.0006291424114837706,
+        "users": 68984,
+        "significant": true
+      }
+    }
+  },
+  "seconds": {
+    "load": 8.6,
+    "week_3": 303.6,
+    "week_2": 112.9,
+    "week_1": 105.3,
+    "week_0": 103.2,
+    "train": 207.4,
+    "total": 1078.1
+  },
+  "hardware": {
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "processor": "x86_64",
+    "cpu_count": 4,
+    "ram_gb": 33.7
+  }
+}
