@@ -1,0 +1,286 @@
+{
+  "experiment": "coldstart_blend",
+  "dataset": "hm-personalized-fashion",
+  "valid_start": "2020-09-16",
+  "valid_end": "2020-09-22",
+  "query_customers": 14456,
+  "config": {
+    "steps": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      10
+    ],
+    "half_points": [
+      1.0,
+      3.0,
+      10.0
+    ],
+    "history_days": 90,
+    "per_source": 30
+  },
+  "runs": [
+    {
+      "n": 0,
+      "image": {
+        "map@12": 0.01821,
+        "recall@12": 0.04348,
+        "ndcg@12": 0.03102,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "history": {
+        "map@12": 0.00636,
+        "recall@12": 0.02168,
+        "ndcg@12": 0.01357,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "blend_h1": {
+        "history_weight": 0.0,
+        "map@12": 0.01821,
+        "recall@12": 0.04348,
+        "ndcg@12": 0.03102,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "blend_h3": {
+        "history_weight": 0.0,
+        "map@12": 0.01821,
+        "recall@12": 0.04348,
+        "ndcg@12": 0.03102,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "blend_h10": {
+        "history_weight": 0.0,
+        "map@12": 0.01821,
+        "recall@12": 0.04348,
+        "ndcg@12": 0.03102,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "seconds": 63.0
+    },
+    {
+      "n": 1,
+      "image": {
+        "map@12": 0.01821,
+        "recall@12": 0.04348,
+        "ndcg@12": 0.03102,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "history": {
+        "map@12": 0.00989,
+        "recall@12": 0.0325,
+        "ndcg@12": 0.01921,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "blend_h1": {
+        "history_weight": 0.5,
+        "map@12": 0.01794,
+        "recall@12": 0.04801,
+        "ndcg@12": 0.03183,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "blend_h3": {
+        "history_weight": 0.25,
+        "map@12": 0.01838,
+        "recall@12": 0.04386,
+        "ndcg@12": 0.03128,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "blend_h10": {
+        "history_weight": 0.091,
+        "map@12": 0.01818,
+        "recall@12": 0.04359,
+        "ndcg@12": 0.03104,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "seconds": 66.8
+    },
+    {
+      "n": 2,
+      "image": {
+        "map@12": 0.01821,
+        "recall@12": 0.04348,
+        "ndcg@12": 0.03102,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "history": {
+        "map@12": 0.01281,
+        "recall@12": 0.03689,
+        "ndcg@12": 0.02326,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "blend_h1": {
+        "history_weight": 0.667,
+        "map@12": 0.01353,
+        "recall@12": 0.04345,
+        "ndcg@12": 0.02582,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "blend_h3": {
+        "history_weight": 0.4,
+        "map@12": 0.01964,
+        "recall@12": 0.05035,
+        "ndcg@12": 0.0342,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "blend_h10": {
+        "history_weight": 0.167,
+        "map@12": 0.01846,
+        "recall@12": 0.04387,
+        "ndcg@12": 0.03136,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "seconds": 68.2
+    },
+    {
+      "n": 3,
+      "image": {
+        "map@12": 0.01821,
+        "recall@12": 0.04348,
+        "ndcg@12": 0.03102,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "history": {
+        "map@12": 0.01471,
+        "recall@12": 0.04024,
+        "ndcg@12": 0.02594,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "blend_h1": {
+        "history_weight": 0.75,
+        "map@12": 0.01499,
+        "recall@12": 0.04193,
+        "ndcg@12": 0.02673,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "blend_h3": {
+        "history_weight": 0.5,
+        "map@12": 0.02076,
+        "recall@12": 0.05537,
+        "ndcg@12": 0.03652,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "blend_h10": {
+        "history_weight": 0.231,
+        "map@12": 0.0186,
+        "recall@12": 0.04442,
+        "ndcg@12": 0.03165,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "seconds": 67.6
+    },
+    {
+      "n": 5,
+      "image": {
+        "map@12": 0.01821,
+        "recall@12": 0.04348,
+        "ndcg@12": 0.03102,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "history": {
+        "map@12": 0.01593,
+        "recall@12": 0.04311,
+        "ndcg@12": 0.02798,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "blend_h1": {
+        "history_weight": 0.833,
+        "map@12": 0.01638,
+        "recall@12": 0.04464,
+        "ndcg@12": 0.02879,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "blend_h3": {
+        "history_weight": 0.625,
+        "map@12": 0.01756,
+        "recall@12": 0.05409,
+        "ndcg@12": 0.03276,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "blend_h10": {
+        "history_weight": 0.333,
+        "map@12": 0.01905,
+        "recall@12": 0.04506,
+        "ndcg@12": 0.03227,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "seconds": 67.7
+    },
+    {
+      "n": 10,
+      "image": {
+        "map@12": 0.01821,
+        "recall@12": 0.04348,
+        "ndcg@12": 0.03102,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "history": {
+        "map@12": 0.01705,
+        "recall@12": 0.04637,
+        "ndcg@12": 0.02997,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "blend_h1": {
+        "history_weight": 0.909,
+        "map@12": 0.01713,
+        "recall@12": 0.04698,
+        "ndcg@12": 0.03021,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "blend_h3": {
+        "history_weight": 0.769,
+        "map@12": 0.01756,
+        "recall@12": 0.0483,
+        "ndcg@12": 0.03099,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "blend_h10": {
+        "history_weight": 0.5,
+        "map@12": 0.022,
+        "recall@12": 0.05928,
+        "ndcg@12": 0.03894,
+        "users": 14456.0,
+        "coverage": 1.0
+      },
+      "seconds": 72.1
+    }
+  ],
+  "seconds": 638.3,
+  "hardware": {
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "processor": "x86_64",
+    "cpu_count": 4,
+    "ram_gb": 33.7
+  }
+}
