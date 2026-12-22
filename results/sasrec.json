@@ -1,0 +1,122 @@
+{
+  "experiment": "sasrec",
+  "dataset": "hm-personalized-fashion",
+  "dataset_size": {
+    "transactions": 31788324,
+    "articles": 105542
+  },
+  "valid_start": "2020-09-16",
+  "valid_end": "2020-09-22",
+  "valid_users": 68984,
+  "users_with_sequence": 62988,
+  "model": {
+    "config": {
+      "max_len": 50,
+      "dim": 64,
+      "heads": 2,
+      "layers": 2,
+      "dropout": 0.2,
+      "epochs": 5,
+      "batch_size": 256,
+      "lr": 0.001,
+      "weight_decay": 0.0,
+      "negatives": 512,
+      "min_item_count": 2,
+      "seed": 0
+    },
+    "train_days": 180,
+    "items": 44137,
+    "loss_per_epoch": [
+      4.7332,
+      3.9311,
+      3.6503,
+      3.5262,
+      3.4455
+    ],
+    "train_seconds": 184.1
+  },
+  "device": "cuda",
+  "standalone": {
+    "sasrec": {
+      "map@12": 0.02063,
+      "recall@12": 0.04257,
+      "ndcg@12": 0.03008,
+      "users": 68984.0,
+      "coverage": 1.0
+    },
+    "popularity_7d": {
+      "map@12": 0.00875,
+      "recall@12": 0.0255,
+      "ndcg@12": 0.01576,
+      "users": 68984.0,
+      "coverage": 1.0
+    }
+  },
+  "candidates": {
+    "per_source": 50,
+    "sources": {
+      "repurchase": {
+        "recall": 0.0327,
+        "users_covered": 0.4508,
+        "avg_candidates": 5.0
+      },
+      "cooc": {
+        "recall": 0.0468,
+        "users_covered": 0.4502,
+        "avg_candidates": 41.8
+      },
+      "trending": {
+        "recall": 0.0852,
+        "users_covered": 1.0,
+        "avg_candidates": 50.0
+      },
+      "attr": {
+        "recall": 0.0244,
+        "users_covered": 0.4508,
+        "avg_candidates": 42.0
+      },
+      "image": {
+        "recall": 0.0113,
+        "users_covered": 0.4507,
+        "avg_candidates": 42.5
+      },
+      "sasrec": {
+        "recall": 0.0791,
+        "users_covered": 0.9131,
+        "avg_candidates": 50.0
+      }
+    },
+    "union_without_sasrec": {
+      "recall": 0.1496,
+      "recall_at": {
+        "12": 0.0531,
+        "50": 0.1128,
+        "100": 0.1329,
+        "200": 0.1496
+      },
+      "avg_candidates": 100.3
+    },
+    "union_with_sasrec": {
+      "recall": 0.1777,
+      "recall_at": {
+        "12": 0.0535,
+        "50": 0.1114,
+        "100": 0.151,
+        "200": 0.1757
+      },
+      "avg_candidates": 136.6
+    }
+  },
+  "seconds": {
+    "train": 184.1,
+    "predict_top12": 4.2,
+    "total": 376.2
+  },
+  "hardware": {
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "processor": "x86_64",
+    "cpu_count": 4,
+    "ram_gb": 33.7
+  }
+}
