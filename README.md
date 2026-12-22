@@ -360,54 +360,97 @@ Validation week 2020-09-16 to 2020-09-22, all customers with a purchase in that 
 
 | Model | MAP@12 | Recall@12 | NDCG@12 |
 |---|---|---|---|
-| Popularity (all history) | – | – | – |
-| Popularity (last week) | – | – | – |
-| Repurchase + popularity | – | – | – |
-| Candidates in source order | – | – | – |
-| Candidates + LightGBM ranker | – | – | – |
-| + Optuna-tuned parameters | – | – | – |
-| + SASRec candidates | – | – | – |
-| SASRec alone | – | – | – |
+| Popularity (all history) | 0.0029 | 0.0077 | 0.0053 |
+| Popularity (last week) | 0.0087 | 0.0255 | 0.0158 |
+| Repurchase + popularity | 0.0261 | 0.0537 | 0.0379 |
+| Candidates in source order | 0.0188 | 0.0523 | 0.0315 |
+| Candidates + LightGBM ranker | 0.0312 | 0.0666 | 0.0461 |
+| + Optuna-tuned parameters | 0.0316 | 0.0666 | 0.0464 |
+| + SASRec candidates | 0.0331 | 0.0695 | 0.0485 |
+| SASRec alone | 0.0206 | 0.0426 | 0.0301 |
+
+Ranker gain per customer, paired bootstrap over customers:
+
+| Ranker vs | MAP@12 difference | 95% CI |
+|---|---|---|
+| Candidates in source order | +0.0124 | [+0.0115, +0.0131] |
+| Popularity (last week) | +0.0224 | [+0.0214, +0.0235] |
+
+Variety of the top 12 (definitions under Usage, List variety):
+
+| Model | MAP@12 | Product variety | Type variety | Catalogue coverage |
+|---|---|---|---|---|
+| Popularity (last week) | 0.0088 | 0.9167 | 0.5000 | 0.0004 |
+| Ranker | 0.0312 | 0.8653 | 0.4659 | 0.4313 |
+| Ranker, max 2 per product | 0.0304 | 0.8961 | 0.4790 | 0.4289 |
+| Ranker, max 1 per product | 0.0284 | 1.0000 | 0.5202 | 0.4235 |
 
 Candidate recall on the same week (50 per source):
 
 | Source | Recall | Avg candidates per user |
 |---|---|---|
-| repurchase | – | – |
-| cooc | – | – |
-| trending | – | – |
-| attr | – | – |
-| image | – | – |
-| sasrec | – | – |
-| union (without sasrec) | – | – |
-| union (with sasrec) | – | – |
+| repurchase | 0.033 | 5.0 |
+| cooc | 0.047 | 41.8 |
+| trending | 0.085 | 50.0 |
+| attr | 0.024 | 42.0 |
+| image | 0.011 | 42.5 |
+| sasrec | 0.079 | 50.0 |
+| union (without sasrec) | 0.150 | 100.3 |
+| union (with sasrec) | 0.178 | 136.6 |
 
 Cold start from one reference image (validation-week customers with 2+ purchases, history ignored):
 
 | Model | MAP@12 | Recall@12 |
 |---|---|---|
-| Popularity (last week) | – | – |
-| Image similarity | – | – |
-| + popularity prior, one colour per product | – | – |
+| Popularity (last week) | 0.0060 | 0.0221 |
+| Image similarity | 0.0102 | 0.0274 |
+| + popularity prior, one colour per product (weight 0.2) | 0.0206 | 0.0511 |
 
 Blend vs history length (MAP@12, same customers at every step):
 
 | Purchases n | Image only | History only | Blend (half_point 3) |
 |---|---|---|---|
-| 0 | – | – | – |
-| 1 | – | – | – |
-| 2 | – | – | – |
-| 3 | – | – | – |
-| 5 | – | – | – |
-| 10 | – | – | – |
+| 0 | 0.0182 | 0.0064 | 0.0182 |
+| 1 | 0.0182 | 0.0099 | 0.0184 |
+| 2 | 0.0182 | 0.0128 | 0.0196 |
+| 3 | 0.0182 | 0.0147 | 0.0208 |
+| 5 | 0.0182 | 0.0159 | 0.0176 |
+| 10 | 0.0182 | 0.0170 | 0.0176 |
 
 Top ranker features by mean |SHAP| on the validation candidates (direction: sign of the correlation between feature value and SHAP value):
 
 | Feature | Mean abs SHAP | Gain share | Direction |
 |---|---|---|---|
-| – | – | – | – |
+| `i_n_7d` | 0.3985 | 0.0994 | + |
+| `u_days_since_last` | 0.2574 | 0.0576 | + |
+| `i_buyers_7d` | 0.2068 | 0.0325 | + |
+| `i_trend` | 0.1374 | 0.0315 | + |
+| `i_n_28d` | 0.0976 | 0.0129 | + |
+| `best_rank` | 0.0837 | 0.0422 | − |
+| `ui_price_ratio` | 0.0736 | 0.0230 | + |
+| `ui_type_share` | 0.0725 | 0.0143 | + |
+| `cooc_score` | 0.0680 | 0.0288 | + |
+| `i_days_since_first` | 0.0631 | 0.0184 | − |
 
-Numbers to be filled in from `results/` once the full-data runs are done.
+![models](results/plots/models.png)
+
+![blend](results/plots/blend.png)
+
+![candidates](results/plots/candidates.png)
+
+![feature importance](results/feature_importance.png)
+
+Runs:
+
+- `baselines.json`, hm-personalized-fashion, 31,788,324 transactions, 2.1 min, 8 CPUs, ? GB RAM
+- `blend.json`, hm-personalized-fashion, 10.6 min, 4 CPUs, 33.7 GB RAM
+- `candidates.json`, hm-personalized-fashion, 31,788,324 transactions, 5.2 min, 4 CPUs, 33.7 GB RAM
+- `coldstart.json`, hm-personalized-fashion, 98.8 min, 4 CPUs, 33.7 GB RAM
+- `ranker.json`, hm-personalized-fashion, 31,788,324 transactions, 13.1 min, 4 CPUs, 33.7 GB RAM
+- `ranker_sasrec.json`, hm-personalized-fashion, 31,788,324 transactions, 18.0 min, 4 CPUs, 33.7 GB RAM
+- `ranker_tuned.json`, hm-personalized-fashion, 31,788,324 transactions, 9.6 min, 8 CPUs, ? GB RAM
+- `ranker_tuning.json`, hm-personalized-fashion, 53.5 min, 8 CPUs, ? GB RAM
+- `sasrec.json`, hm-personalized-fashion, 31,788,324 transactions, 6.3 min, 4 CPUs, 33.7 GB RAM
 <!-- results:end -->
 
 ## Status
