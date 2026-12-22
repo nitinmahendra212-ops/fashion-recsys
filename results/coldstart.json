@@ -1,0 +1,142 @@
+{
+  "experiment": "coldstart",
+  "dataset": "hm-personalized-fashion",
+  "valid_start": "2020-09-16",
+  "valid_end": "2020-09-22",
+  "query_customers": 46500,
+  "embedding_dim": 512,
+  "runs": [
+    {
+      "name": "popularity_7d",
+      "map@12": 0.00595,
+      "recall@12": 0.02211,
+      "ndcg@12": 0.01254,
+      "users": 46500.0,
+      "coverage": 1.0
+    },
+    {
+      "name": "image",
+      "popularity_weight": 0.0,
+      "max_per_product": 0,
+      "map@12": 0.01017,
+      "recall@12": 0.02744,
+      "ndcg@12": 0.01719,
+      "users": 46500.0,
+      "coverage": 1.0,
+      "seconds": 491.6
+    },
+    {
+      "name": "image",
+      "popularity_weight": 0.05,
+      "max_per_product": 0,
+      "map@12": 0.02067,
+      "recall@12": 0.05139,
+      "ndcg@12": 0.03395,
+      "users": 46500.0,
+      "coverage": 1.0,
+      "seconds": 476.4
+    },
+    {
+      "name": "image",
+      "popularity_weight": 0.1,
+      "max_per_product": 0,
+      "map@12": 0.02251,
+      "recall@12": 0.05606,
+      "ndcg@12": 0.037,
+      "users": 46500.0,
+      "coverage": 1.0,
+      "seconds": 477.3
+    },
+    {
+      "name": "image",
+      "popularity_weight": 0.2,
+      "max_per_product": 0,
+      "map@12": 0.02219,
+      "recall@12": 0.05763,
+      "ndcg@12": 0.03714,
+      "users": 46500.0,
+      "coverage": 1.0,
+      "seconds": 473.5
+    },
+    {
+      "name": "image",
+      "popularity_weight": 0.5,
+      "max_per_product": 0,
+      "map@12": 0.02049,
+      "recall@12": 0.05596,
+      "ndcg@12": 0.0351,
+      "users": 46500.0,
+      "coverage": 1.0,
+      "seconds": 473.7
+    },
+    {
+      "name": "image",
+      "popularity_weight": 0.0,
+      "max_per_product": 1,
+      "map@12": 0.00922,
+      "recall@12": 0.02335,
+      "ndcg@12": 0.01526,
+      "users": 46500.0,
+      "coverage": 1.0,
+      "seconds": 707.6
+    },
+    {
+      "name": "image",
+      "popularity_weight": 0.05,
+      "max_per_product": 1,
+      "map@12": 0.01895,
+      "recall@12": 0.04387,
+      "ndcg@12": 0.03043,
+      "users": 46500.0,
+      "coverage": 1.0,
+      "seconds": 724.8
+    },
+    {
+      "name": "image",
+      "popularity_weight": 0.1,
+      "max_per_product": 1,
+      "map@12": 0.02062,
+      "recall@12": 0.0484,
+      "ndcg@12": 0.0333,
+      "users": 46500.0,
+      "coverage": 1.0,
+      "seconds": 709.6
+    },
+    {
+      "name": "image",
+      "popularity_weight": 0.2,
+      "max_per_product": 1,
+      "map@12": 0.02064,
+      "recall@12": 0.05107,
+      "ndcg@12": 0.03402,
+      "users": 46500.0,
+      "coverage": 1.0,
+      "seconds": 697.7
+    },
+    {
+      "name": "image",
+      "popularity_weight": 0.5,
+      "max_per_product": 1,
+      "map@12": 0.01925,
+      "recall@12": 0.05006,
+      "ndcg@12": 0.03241,
+      "users": 46500.0,
+      "coverage": 1.0,
+      "seconds": 687.0
+    }
+  ],
+  "best": {
+    "popularity_weight": 0.1,
+    "max_per_product": 0,
+    "map@12": 0.022514719660938882,
+    "recall@12": 0.056062257450007036
+  },
+  "seconds": 5927.9,
+  "hardware": {
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "processor": "x86_64",
+    "cpu_count": 4,
+    "ram_gb": 33.7
+  }
+}
