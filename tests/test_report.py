@@ -150,12 +150,11 @@ def test_make_report_script(tmp_path):
     results.mkdir()
     for name, data in _results().items():
         (results / f"{name}.json").write_text(json.dumps(data))
-    readme = tmp_path / "README.md"
-    readme.write_text(f"{START_MARKER}\n{END_MARKER}\n")
+    readme = tmp_path / "summary.md"
     spec = importlib.util.spec_from_file_location("make_report", SCRIPTS / "make_report.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    args = ["--results-dir", str(results), "--readme", str(readme), "--plots-dir", str(results / "plots")]
+    args = ["--results-dir", str(results), "--out", str(readme), "--plots-dir", str(results / "plots")]
     assert module.main(args) == 0
     text = readme.read_text()
     assert "![models](results/plots/models.png)" in text

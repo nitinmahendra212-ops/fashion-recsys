@@ -1,9 +1,9 @@
-"""Rebuild the README results section and plots from results/*.json.
+"""Print the results tables and rebuild plots from results/*.json.
 
-    python scripts/make_report.py              # updates README.md and results/plots/
-    python scripts/make_report.py --print      # print the Markdown instead of writing it
+    python scripts/make_report.py                       # print Markdown, update results/plots/
+    python scripts/make_report.py --out results/summary.md
 
-Run it after committing new results; experiments without a JSON yet show as "–".
+Experiments without a JSON yet show as "–".
 """
 
 from __future__ import annotations
@@ -15,16 +15,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from recsys.report import load_results, make_plots, results_markdown, update_readme  # noqa: E402
+from recsys.report import load_results, make_plots, results_markdown  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--results-dir", default="results")
-    p.add_argument("--readme", default="README.md")
+    p.add_argument("--out", help="also write the Markdown to this file")
     p.add_argument("--plots-dir", default="results/plots")
     p.add_argument("--no-plots", action="store_true")
-    p.add_argument("--print", dest="print_only", action="store_true")
     args = p.parse_args(argv)
 
     results = load_results(args.results_dir)
@@ -32,15 +31,13 @@ def main(argv: list[str] | None = None) -> int:
     shap_plot = Path(args.results_dir) / "feature_importance.png"   # written by train_ranker.py
     if shap_plot.exists():
         plots["feature importance"] = shap_plot
-    readme_dir = Path(args.readme).resolve().parent
-    rel = {name: Path(os.path.relpath(path.resolve(), readme_dir)).as_posix() for name, path in plots.items()}
+    base_dir = Path(args.out).resolve().parent if args.out else Path.cwd()
+    rel = {name: Path(os.path.relpath(path.resolve(), base_dir)).as_posix() for name, path in plots.items()}
     section = results_markdown(results, rel)
 
-    if args.print_only:
-        print(section)
-        return 0
-    changed = update_readme(args.readme, section)
-    print(f"{len(results)} result files, {len(plots)} plots, README {'updated' if changed else 'unchanged'}")
+    print(section)
+    if args.out:
+        Path(args.out).write_text(section + "\n", encoding="utf-8")
     return 0
 
 
