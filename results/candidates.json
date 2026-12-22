@@ -13,7 +13,8 @@
       "repurchase",
       "cooc",
       "trending",
-      "attr"
+      "attr",
+      "image"
     ]
   },
   "users": 68984,
@@ -36,30 +37,37 @@
     "attr": {
       "recall": 0.0244,
       "users_covered": 0.4508,
-      "avg_candidates": 42.1
+      "avg_candidates": 42.0
+    },
+    "image": {
+      "recall": 0.0113,
+      "users_covered": 0.4507,
+      "avg_candidates": 42.5
     }
   },
-  "union_recall": 0.1462,
+  "union_recall": 0.1496,
   "union_recall_at": {
-    "12": 0.0565,
-    "50": 0.1172,
-    "100": 0.1374,
-    "200": 0.1462
+    "12": 0.0531,
+    "50": 0.1128,
+    "100": 0.1329,
+    "200": 0.1496
   },
-  "avg_candidates_per_user": 84.1,
-  "share_multi_source": 0.0644,
-  "positive_rate": 0.00468,
+  "avg_candidates_per_user": 100.3,
+  "share_multi_source": 0.0784,
+  "positive_rate": 0.00403,
   "source_seconds": {
-    "repurchase": 1.4,
-    "cooc": 13.4,
-    "trending": 11.8,
-    "attr": 33.1
+    "repurchase": 0.9,
+    "cooc": 7.6,
+    "trending": 7.2,
+    "attr": 42.5,
+    "image": 10.4
   },
-  "total_seconds": 104.2,
+  "total_seconds": 310.4,
   "hardware": {
-    "platform": "Windows-10-10.0.22635-SP0",
-    "python": "3.11.5",
-    "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
-    "cpu_count": 8
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "processor": "x86_64",
+    "cpu_count": 4,
+    "ram_gb": 33.7
   }
 }
