@@ -1,0 +1,16 @@
+{
+  "experiment": "image_embeddings",
+  "model": "openai/clip-vit-base-patch32",
+  "articles": 105542,
+  "embedded": 105100,
+  "dim": 512,
+  "seconds": 10851.8,
+  "images_per_second": 9.7,
+  "hardware": {
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "processor": "x86_64",
+    "cpu_count": 4,
+    "ram_gb": 33.7
+  }
+}
